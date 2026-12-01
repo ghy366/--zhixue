@@ -383,6 +383,7 @@
 import { ref, reactive, toRefs, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { diceCoefficient } from '@/utils/similarity'
 import { initialsOf } from '@/utils/pinyin'
@@ -511,12 +512,14 @@ async function saveConfig() {
   try {
     await http.post('/system/makeup-config', { ...cfg.value })
     ElMessage.success(t('参数已保存'))
+    narrate('makeup.configSaved')
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
 }
 async function generate() {
   try {
-    const r: any = await http.post('/makeup/generate', { semesterLabel: semesterLabel.value || null })
+    const r: any = await http.post('/makeup/generate', { semesterLabel: semesterLabel.value || null }, { silentBot: true })
     ElMessage.success(r?.message || t('生成完成'))
+    narrate('makeup.generate')
     await load()
     await exportList()
   } catch (e: any) { ElMessage.error(e?.message || t('生成失败')) }
@@ -551,6 +554,7 @@ async function saveSchedule() {
   try {
     await http.put(`/makeup/${current.value.id}/schedule`, { ...form.value })
     ElMessage.success(t('排考已保存'))
+    narrate('makeup.scheduleSaved')
     scheduleOpen.value = false
     await load()
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
@@ -562,6 +566,7 @@ async function markAbsent(r: any) {
   try {
     const res: any = await http.put(`/makeup/${r.id}/absent`)
     ElMessage.success(res?.message || t('已标记弃考'))
+    narrate('makeup.abandoned')
     await load()
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }

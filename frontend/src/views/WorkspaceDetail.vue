@@ -569,6 +569,7 @@ import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 
 const props = defineProps<{ ws: any; role: 'student' | 'teacher'; advisorId: number; startTab?: 'flow' | 'req' | 'paper' | 'anno' | 'chat' | null }>()
@@ -628,8 +629,10 @@ async function addGuidance() {
   if (guideSaving.value) return
   guideSaving.value = true
   try {
-    await http.post('/workspace/guidance', { advisorId: props.advisorId, ...guideForm.value })
+    const method = guideForm.value.method
+    await http.post('/workspace/guidance', { advisorId: props.advisorId, ...guideForm.value }, { silentBot: true })
     ElMessage.success(t('指导记录已登记'))
+    narrate('workspace.guidance', { method })
     guideForm.value = { recordDate: guideForm.value.recordDate, method: '面谈', content: '' }
     await loadGuidance()
   } catch (e: any) {
@@ -678,8 +681,9 @@ async function submitPlagiarism() {
     fd.append('rate', String(plagForm.value.rate))
     if (plagForm.value.content) fd.append('content', plagForm.value.content)
     if (plagForm.value.file) fd.append('file', plagForm.value.file)
-    await http.post('/workspace/plagiarism', fd)
+    await http.post('/workspace/plagiarism', fd, { silentBot: true })
     ElMessage.success(t('查重登记已提交，等待导师审核'))
+    narrate('workspace.plagiarism')
     plagForm.value = { rate: null, content: '', file: null }
     await loadMilestones()
   } catch (e: any) {

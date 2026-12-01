@@ -33,6 +33,7 @@ public class RoleInterceptor implements HandlerInterceptor {
     private static final Logger log = LoggerFactory.getLogger(RoleInterceptor.class);
 
     @Autowired private UserRepository userRepo;
+    @Autowired private com.zhixue.service.EnrollmentService enrollmentService;
 
     private static final Set<String> ADMIN = Set.of("admin");
     private static final Set<String> TEACHER_ADMIN = Set.of("teacher", "admin");
@@ -183,6 +184,8 @@ public class RoleInterceptor implements HandlerInterceptor {
         new Rule("POST", "/api/waitlist/confirm/", STUDENT),
         new Rule("GET",  "/api/waitlist/mine", STUDENT),
         new Rule("*",    "/api/graduation", STUDENT),
+        // AI 学业报告：含个人成绩与毕业数据，仅学生本人可生成/回看
+        new Rule("*",    "/api/ai-report", STUDENT),
         new Rule("POST", "/api/reviews", STUDENT),
         new Rule("GET",  "/api/reviews/mine", STUDENT),
         new Rule("GET",  "/api/reviews/pending", STUDENT),
@@ -208,8 +211,8 @@ public class RoleInterceptor implements HandlerInterceptor {
             matched = r;
             break;
         }
-        // 未命中规则 → 仅需登录（任意角色）
-        if (matched != null && matched.roles() == null) return true;
+        // 未命中规则 → 仅需登录（任意角色）。毕设路径除外，下方统一做大四准入。
+        if (matched != null && matched.roles() == null && !isGraduationModulePath(path)) return true;
 
         String token = extractToken(request);
         Long userId = SessionStore.getUserId(token);
@@ -222,6 +225,16 @@ public class RoleInterceptor implements HandlerInterceptor {
             role = u != null ? u.getRole() : null;
             if (role == null) return deny(response, 401, "登录状态无效，请重新登录");
         }
+        // 毕业设计模块（导师双选 / 课题工作台）仅对大四学期学生开放。
+        // 必须早于所有放行分支：/api/workspace/* 未登记 RULES，会落在 matched==null 分支。
+        // 普通本科第 7 学期起、专升本第 3 学期起（封顶 4，对应大四上/下）。
+        // 教师/管理员端保留用于指导大四学生，只拦学生本人。
+        if ("student".equals(role) && isGraduationModulePath(path)) {
+            User student = userRepo.findById(userId).orElse(null);
+            if (!isSeniorSemester(student)) {
+                return deny(response, 403, "毕业设计模块仅在大四学期开放，当前学期暂未开放");
+            }
+        }
         // 未命中规则 → 任意已登录角色放行，但打 WARN 以便发现新接口漏登记鉴权规则
         if (matched == null) {
             log.warn("未登记鉴权规则的路径（默认放行任意登录角色，请确认是否应限定角色）：{} {} role={}",
@@ -232,6 +245,25 @@ public class RoleInterceptor implements HandlerInterceptor {
             return deny(response, 403, "权限不足：该操作需要" + roleLabel(matched.roles()) + "权限");
         }
         return true;
+    }
+
+    /** 学生侧毕业设计模块接口：导师双选 + 课题工作台（毕业进度 /api/graduation 不在内） */
+    private boolean isGraduationModulePath(String path) {
+        return path.startsWith("/api/advisor/") || path.startsWith("/api/workspace");
+    }
+
+    /** 大四学期判定：普通本科 sem>=7；专升本 sem>=3（当前学期序号含 offset） */
+    private boolean isSeniorSemester(User u) {
+        if (u == null || u.getGrade() == null) return false;
+        int offset = 0;
+        try {
+            Integer o = enrollmentService.getSystemConfig().getSemesterOffset();
+            if (o != null) offset = Math.max(0, o);
+        } catch (Exception ignore) { /* 配置读取失败时按 0 处理 */ }
+        int sem = com.zhixue.service.GraduationService.currentSemesterNo(
+                u.getGrade(), u.getMajor(), java.time.LocalDate.now(), offset);
+        boolean zsb = u.getMajor() != null && u.getMajor().contains("专升本");
+        return sem >= (zsb ? 3 : 7);
     }
 
     private String roleLabel(Set<String> roles) {

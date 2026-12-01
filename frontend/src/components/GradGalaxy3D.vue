@@ -1,13 +1,40 @@
 <template>
   <div ref="wrap" class="ggx-wrap">
-    <!-- 左上：总进度 HUD -->
+    <!-- 左上：毕业进度驾驶舱（总进度 + 三类要求 + 必修缺口，一眼看懂差在哪） -->
+    <div class="ggx-leftcol">
     <div class="ggx-hud">
-      <div class="ggx-hud-title"><i class="ggx-mark" />毕业星图 <span>GRADUATION ATLAS</span></div>
-      <div class="ggx-hud-rows">
-        <div class="ggx-hud-row"><span>总进度</span><b>{{ percent }}<small>%</small></b></div>
-        <div class="ggx-hud-row"><span>已获学分</span><b>{{ earned }}<small> / {{ required }}</small></b></div>
-        <div class="ggx-hud-row" :class="{ ok: gap <= 0 }"><span>还差</span><b>{{ gap }}<small> 学分</small></b></div>
+      <div class="ggx-hud-title"><i class="ggx-mark" />毕业进度 <span>GRADUATION PROGRESS</span></div>
+      <div class="ggx-hud-hero">
+        <div class="ggx-hud-pct">{{ percent }}<small>%</small></div>
+        <div class="ggx-hud-hero-side">
+          <b :class="{ ok: allDone }">{{ allDone ? '全部达标 · 可申请毕业' : (gap > 0 ? `还差 ${gap} 学分` : '必修课未全部通过') }}</b>
+          <span>已获 {{ earned }} / {{ required }} 学分</span>
+        </div>
       </div>
+
+      <!-- 毕业要求三类构成：进度条 + 达标/差额 -->
+      <div v-if="catList.length" class="ggx-req">
+        <div class="ggx-req-head">
+          <span>毕业要求构成 · {{ reqDoneCount }}/{{ catList.length }} 类达标</span>
+        </div>
+        <div v-for="c in catList" :key="c.key" class="ggx-req-row" :class="{ done: c.done, on: groupFilter === c.key }" @click="focusReq(c.key)">
+          <i class="ggx-req-dot" :style="{ background: REQ_COLOR[c.key] || '#5eead4' }" />
+          <span class="ggx-req-name">{{ c.key }}</span>
+          <span class="ggx-req-bar"><b :style="{ width: reqPct(c) + '%', background: reqGrad(c) }" /></span>
+          <span class="ggx-req-num">{{ Math.min(c.earned || 0, c.required || 0) }}/{{ c.required }}</span>
+          <span class="ggx-req-state" :class="c.done ? 'ok' : 'gap'">{{ c.done ? '达标' : '差' + (c.gap || 0) }}</span>
+        </div>
+      </div>
+
+      <!-- 必修缺口：一眼看清卡在哪几门 -->
+      <div v-if="missingNames.length" class="ggx-missing">
+        <div class="ggx-missing-head">必修未通过 / 未修 · {{ missingNames.length }} 门</div>
+        <div class="ggx-missing-chips">
+          <span v-for="n in missingNames.slice(0, 8)" :key="n">{{ n }}</span>
+          <em v-if="missingNames.length > 8">等 {{ missingNames.length }} 门</em>
+        </div>
+      </div>
+
       <div class="ggx-hud-foot">
         <template v-if="filter === 'all'">{{ allStars.length }} 门课程 · {{ semesters.length }} 个学期</template>
         <template v-else>筛选：{{ filterLabel }} <b>{{ filteredCount }}</b> 门 · 再点「全部」还原</template>
@@ -19,6 +46,7 @@
       <button v-for="f in filters" :key="f.key" :class="{ on: filter === f.key }" @click="setFilter(f.key)">
         <i :style="{ background: f.color }" />{{ f.label }}
       </button>
+    </div>
     </div>
 
     <!-- 右上：课程状态统计（一眼看清有多少门过/挂/在修） -->
@@ -37,7 +65,7 @@
       <span><i style="background:#fb7185" />红=未过(闪烁)</span>
       <span><i style="background:#fde68a" />黄=在修</span>
       <span><i style="background:#64748b" />灰=未修</span>
-      <em>点学期星球看课程清单 · 点课程光点看详情 · 中心弧=总进度</em>
+      <em>点左上类别高亮该类课程 · 点学期星球看清单 · 点课程光点看详情</em>
     </div>
 
     <!-- 悬停提示（详情卡打开时不显示，避免重叠） -->
@@ -106,7 +134,24 @@ const props = defineProps<{
   required: number
   gap: number
   currentSemesterNo: number
+  /** 毕业要求三类构成：key / earned / required / done / gap */
+  categories?: Array<{ key: string; earned: number; required: number; done: boolean; gap: number }>
+  /** 必修未通过的课程名：一眼看清卡在哪几门 */
+  missingNames?: string[]
+  allDone?: boolean
 }>()
+
+/* —— 毕业要求构成：让「看星图 = 一眼看懂毕业进度」—— */
+const REQ_COLOR: Record<string, string> = { '必修': '#34d399', '公共选修': '#fbbf24', '专业选修': '#38bdf8' }
+const catList = computed(() => props.categories || [])
+const reqDoneCount = computed(() => catList.value.filter(c => c.done).length)
+function reqPct(c: { earned: number; required: number }) {
+  return c.required ? Math.min(100, Math.round((Number(c.earned) || 0) * 100 / Number(c.required))) : 0
+}
+function reqGrad(c: { key: string; done: boolean }) {
+  const col = REQ_COLOR[c.key] || '#5eead4'
+  return c.done ? `linear-gradient(90deg, #0f6f52, ${col})` : `linear-gradient(90deg, ${col}99, ${col})`
+}
 
 /** 课程星数据：优先用父组件传入的成绩档案 ∪ 培养方案；未传时从学期行星降级组装 */
 const allStars = computed<Star[]>(() => {
@@ -143,7 +188,13 @@ const filters = [
   { key: 'planned', label: '未修', color: '#64748b' },
 ]
 let applyFilterFn: ((f: string) => void) | null = null
+/** 点击「毕业要求构成」类别 → 只高亮该类别（必修/公选/专选）的课程星，再点还原 */
+const groupFilter = ref<string>('all')
 function setFilter(f: string) { filter.value = f; applyFilterFn?.(f) }
+function focusReq(key: string) {
+  groupFilter.value = groupFilter.value === key ? 'all' : key
+  applyFilterFn?.(filter.value)
+}
 
 const filterLabel = computed(() => filters.find(f => f.key === filter.value)?.label || '')
 const filteredCount = computed(() => {
@@ -773,9 +824,12 @@ onMounted(async () => {
     // 状态筛选：非匹配课程星淡出（保留位置，仍能看出整体分布）
     applyFilterFn = (f) => {
       for (const mesh of courseMeshes) {
-        const st = (mesh.userData.star as Star).status
+        const star = mesh.userData.star as Star
+        const st = star.status
         const norm = st === 'planned' || st === 'future' ? 'planned' : st
-        const match = f === 'all' || norm === f
+        const statusOk = f === 'all' || norm === f
+        const groupOk = groupFilter.value === 'all' || star.group === groupFilter.value
+        const match = statusOk && groupOk
         const mat = mesh.material as T.MeshStandardMaterial
         mat.opacity = match ? 1 : 0.1
         mat.emissiveIntensity = match ? (mesh.userData.baseGlow as number) : 0.05
@@ -846,11 +900,19 @@ onBeforeUnmount(() => { dispose?.(); dispose = null })
 }
 .ggx-wrap :deep(.ggx-sem-label small) { font-size: 9.5px; font-weight: 600; color: #87a9bd; }
 
+.ggx-leftcol {
+  position: absolute; top: 16px; left: 16px; z-index: 5;
+  width: 268px; max-height: calc(100% - 56px);
+  display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+  scrollbar-width: none;
+}
+.ggx-leftcol::-webkit-scrollbar { display: none; }
 .ggx-hud {
-  position: absolute; top: 16px; left: 16px; z-index: 5; pointer-events: none;
-  padding: 13px 16px; border-radius: 13px; min-width: 196px;
-  background: rgba(5, 16, 28, 0.72); backdrop-filter: blur(10px);
-  border: 1px solid rgba(125, 211, 252, 0.18);
+  flex-shrink: 0; pointer-events: auto;
+  padding: 13px 15px; border-radius: 13px; width: 100%;
+  background: rgba(5, 16, 28, 0.8); backdrop-filter: blur(10px);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  box-shadow: 0 12px 34px rgba(0,0,0,.35);
 }
 .ggx-hud-title {
   display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700;
@@ -864,14 +926,49 @@ onBeforeUnmount(() => { dispose?.(); dispose = null })
 .ggx-hud-row.ok b { color: #34d399; }
 .ggx-hud-foot { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(125,211,252,.14); font-size: 10.5px; color: #6f97aa; }
 
-/* 状态筛选条：HUD 下方 */
+/* 总进度主视觉：大数字 + 状态标语 */
+.ggx-hud-hero { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(125,211,252,.14); }
+.ggx-hud-pct { font-size: 42px; font-weight: 800; line-height: 1; color: #eafff8; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(94,234,212,.35); }
+.ggx-hud-pct small { font-size: 17px; color: #7fdcc4; margin-left: 1px; }
+.ggx-hud-hero-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ggx-hud-hero-side b { font-size: 12px; color: #fbbf24; }
+.ggx-hud-hero-side b.ok { color: #34d399; }
+.ggx-hud-hero-side span { font-size: 10.5px; color: #8fb8c9; }
+
+/* 毕业要求三类构成 */
+.ggx-req { margin-top: 9px; }
+.ggx-req-head { font-size: 10.5px; font-weight: 700; color: #9fd8e8; margin-bottom: 6px; letter-spacing: .3px; }
+.ggx-req-row { display: flex; align-items: center; gap: 6px; padding: 4px 5px; margin: 0 -5px; border-radius: 6px; cursor: pointer; transition: background .15s; }
+.ggx-req-row:hover { background: rgba(94,234,212,.12); }
+.ggx-req-row.on { background: rgba(94,234,212,.18); box-shadow: inset 2px 0 0 #5eead4; }
+.ggx-req-row.on .ggx-req-name { color: #ecfeff; font-weight: 700; }
+.ggx-req-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.ggx-req-name { font-size: 10.5px; color: #bcd6e4; width: 48px; flex-shrink: 0; }
+.ggx-req-bar { flex: 1; height: 6px; border-radius: 99px; background: rgba(148,163,184,.2); overflow: hidden; }
+.ggx-req-bar b { display: block; height: 100%; border-radius: 99px; transition: width .5s; }
+.ggx-req-num { font-size: 9.5px; color: #8fb8c9; font-variant-numeric: tabular-nums; flex-shrink: 0; min-width: 34px; text-align: right; }
+.ggx-req-state { font-size: 9.5px; font-weight: 700; flex-shrink: 0; min-width: 28px; text-align: right; }
+.ggx-req-state.ok { color: #34d399; }
+.ggx-req-state.gap { color: #fb7185; }
+.ggx-req-row.done .ggx-req-name { color: #eafff8; }
+
+/* 必修缺口清单 */
+.ggx-missing { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(251,113,133,.18); }
+.ggx-missing-head { font-size: 10px; font-weight: 700; color: #fb9aa8; margin-bottom: 5px; }
+.ggx-missing-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ggx-missing-chips span { font-size: 9.5px; color: #ffd6dc; background: rgba(251,113,133,.14); border: 1px solid rgba(251,113,133,.3); border-radius: 5px; padding: 2px 6px; }
+.ggx-missing-chips em { font-size: 9.5px; font-style: normal; color: #c98f9a; align-self: center; }
+
+/* 状态筛选条：HUD 下方（左列 flex 自然跟随，不再写死 top） */
 .ggx-filter {
-  position: absolute; top: 184px; left: 16px; z-index: 6;
-  display: flex; flex-direction: column; gap: 5px; align-items: flex-start;
+  flex-shrink: 0; z-index: 6;
+  display: flex; flex-direction: row; flex-wrap: wrap; gap: 5px; align-items: center;
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(5, 16, 28, 0.72); border: 1px solid rgba(125, 211, 252, 0.14);
 }
 .ggx-filter button {
-  display: inline-flex; align-items: center; gap: 6px; min-width: 76px;
-  padding: 5px 10px; border-radius: 7px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px; border-radius: 7px; cursor: pointer;
   border: 1px solid rgba(125,211,252,.18); background: rgba(5,16,28,.7);
   color: #9fbccb; font-size: 10.5px; font-weight: 600; font-family: inherit;
   transition: all .18s;

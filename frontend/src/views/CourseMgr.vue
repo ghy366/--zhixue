@@ -358,6 +358,7 @@
 import { ref, reactive, toRefs, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { semesterTitle } from '@/utils/semester'
 import { COLLEGES } from '@/utils/colleges'
@@ -679,6 +680,7 @@ async function exportCurrent() {
     document.body.appendChild(a); a.click(); a.remove()
     URL.revokeObjectURL(a.href)
     ElMessage.success(t('已导出当前筛选范围'))
+    narrate('courseMgr.export', { n: rows.length })
   } catch (e: any) { ElMessage.error(e?.message || t('导出失败')) }
 }
 
@@ -735,13 +737,14 @@ function openDialog(c: any) { Object.assign(form, c || { id: null, name: '', cou
 function editFromDrawer(c: any) { detail.value = null; openDialog(c) }
 async function save() {
   try {
-    if (form.id) await http.put(`/courses/${form.id}`, form); else await http.post('/courses', form)
+    if (form.id) await http.put(`/courses/${form.id}`, form, { silentBot: true }); else await http.post('/courses', form, { silentBot: true })
     ElMessage.success(t('保存成功')); dlg.value = false; load()
+    narrate('courseMgr.save', { course: form.name })
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
 }
 async function del(c: any) {
   try { await ElMessageBox.confirm(t('确定删除课程「{name}」？', { name: c.name }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.delete(`/courses/${c.id}`); ElMessage.success(t('已删除')); detail.value = null; load() } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
+  try { await http.delete(`/courses/${c.id}`, { silentBot: true }); ElMessage.success(t('已删除')); detail.value = null; load(); narrate('courseMgr.delete', { course: c.name }) } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
 }
 
 /* —— 加载：预计算拼音首字母索引（命令面板 / 关键词联想用） —— */

@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -28,6 +30,7 @@ public class EnrollmentService {
     @Autowired private NotificationService notificationService;
     @Autowired private RoundScheduleService roundScheduleService;
     @Autowired private StaggerService staggerService;
+    @PersistenceContext private EntityManager entityManager;
 
     public SystemConfig getSystemConfig() {
         // 直读配置行,不再经过 RoundScheduleService 的 synchronized sync():
@@ -1232,7 +1235,20 @@ public class EnrollmentService {
         Map<Long, Course> courseById = new LinkedHashMap<>();
         for (Course c : courseRepo.findAll()) courseById.put(c.getId(), c);
 
-        List<Enrollment> all = enrollmentRepo.findByRound(round);
+        // 与学生选课/退课使用同一组锁对象（先学生行、再课程行，均按 id 排序），
+        // 避免结算读到 pending 快照后被并发 drop 提交，最后 saveAll 又把退课结果覆盖回去。
+        List<Enrollment> roundEnrollments = enrollmentRepo.findByRound(round);
+        List<Long> lockedStudentIds = roundEnrollments.stream().map(Enrollment::getStudentId)
+                .filter(Objects::nonNull).distinct().sorted().collect(Collectors.toList());
+        for (Long sid : lockedStudentIds) userRepo.findByIdForUpdate(sid);
+        List<Long> lockedCourseIds = roundEnrollments.stream().map(Enrollment::getCourseId)
+                .filter(Objects::nonNull).distinct().sorted().collect(Collectors.toList());
+        for (Long cid : lockedCourseIds) courseRepo.findByIdForUpdate(cid);
+        // 持锁后强制刷新，丢弃事务内可能已有的陈旧状态快照
+        for (Enrollment e : roundEnrollments) {
+            try { entityManager.refresh(e); } catch (Exception ignore) { /* 行已被删除则跳过 */ }
+        }
+        List<Enrollment> all = roundEnrollments;
 
         // 已录取课程（含必修课）按学生归档，用于冲突检测与学分累计。
         // 跨轮次统计：轮次是同一学期内的选课批次，之前轮次录取的课同样占用本学期课表与学分额度；

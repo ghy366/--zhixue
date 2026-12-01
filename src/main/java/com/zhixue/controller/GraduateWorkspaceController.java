@@ -287,7 +287,7 @@ public class GraduateWorkspaceController {
 
         if (u == null) return ApiResponse.fail("未登录");
 
-        Map<String, Object> data = ws.workspace(advisorId, u.getRole());
+        Map<String, Object> data = ws.workspace(advisorId, u.getRole(), u.getId());
 
         if (data == null) return ApiResponse.fail("工作台不存在或无权查看");
 

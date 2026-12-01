@@ -311,6 +311,7 @@ import { ref, reactive, toRefs, computed, onMounted, onBeforeUnmount, watch, nex
 import { ElMessage } from 'element-plus'
 import http from '@/api'
 import { useCountUp } from '@/utils/useCountUp'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { diceCoefficient } from '@/utils/similarity'
 import { initialsOf } from '@/utils/pinyin'
@@ -536,6 +537,7 @@ async function exportCsv() {
     a.click()
     URL.revokeObjectURL(url)
     ElMessage.success(t('已导出 {n} 条日志', { n: rows.length }))
+    narrate('logs.export', { n: rows.length })
   } catch (e: any) {
     ElMessage.error(e?.message || t('导出失败'))
   }

@@ -197,6 +197,7 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
 import { useCountUp } from '@/utils/useCountUp'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 const list = ref<any[]>([])
@@ -310,8 +311,9 @@ async function updatePoints(it: any, v: number) {
   it.desiredPoints = v
   try {
     // 后端 /intents/add 是 upsert：同课程再次提交即覆盖积分
-    await http.post('/intents/add', { courseId: it.courseId, points: v })
+    await http.post('/intents/add', { courseId: it.courseId, points: v }, { silentBot: true })
     ElMessage.success({ message: t('「{name}」已设为 {p} 分', { name: it.courseName, p: v }), duration: 1500 })
+    narrate('intents.adjust', { course: it.courseName, points: v, remaining: Math.max(0, remaining.value + (old ?? 0) - v) })
   } catch (e: any) {
     it.desiredPoints = old
     ElMessage.error(e?.message || t('保存失败'))
@@ -320,21 +322,28 @@ async function updatePoints(it: any, v: number) {
 async function remove(it: any) {
   try {
     // 后端是 POST /intents/remove {courseId}
-    await http.post('/intents/remove', { courseId: it.courseId })
+    await http.post('/intents/remove', { courseId: it.courseId }, { silentBot: true })
     ElMessage.success(t('已移除')); load()
+    narrate('intents.remove', { course: it.courseName, remaining: remaining.value + (it.desiredPoints ?? 0) })
   } catch (e: any) { ElMessage.error(e?.message || t('移除失败')) }
 }
 async function clearAll() {
   try { await ElMessageBox.confirm(t('确定清空全部意向？'), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
   try {
     // 后端是 POST /intents/clear（无 body）
-    await http.post('/intents/clear', {})
+    await http.post('/intents/clear', {}, { silentBot: true })
     ElMessage.success(t('已清空')); load()
+    narrate('intents.clear', { pool: pointPool.value })
   } catch (e: any) { ElMessage.error(e?.message || t('清空失败')) }
 }
 async function submit() {
   try { await ElMessageBox.confirm(t('一键转为正式选课？'), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.post('/intents/submit', {}); ElMessage.success(t('意向单已提交')); load() }
+  try {
+    const n = list.value.length
+    const points = list.value.reduce((s: number, it: any) => s + (it.desiredPoints ?? 0), 0)
+    await http.post('/intents/submit', {}, { silentBot: true }); ElMessage.success(t('意向单已提交')); load()
+    narrate('intents.submit', { n, points })
+  }
   catch (e: any) { ElMessage.error(e?.message || t('提交失败')) }
 }
 onMounted(load)

@@ -86,7 +86,7 @@
                 </div>
                 <div class="ai-home-hi2">{{ t('有什么我可以帮你的吗？') }}</div>
                 <div class="ai-home-brand-line"><span class="ai-home-brand">{{ t('智学选课 · 智能导航') }}</span></div>
-                <div class="ai-home-sub">{{ t('结合你的选课记录、课表和成绩，帮助你制定选课计划、分析课程冲突、规划学分。') }}</div>
+                <div class="ai-home-sub">{{ freshTopicTip ? t('新话题已就位，选课、学分、毕业进度的实时数据我都能查，直接问就行。') : t('结合你的选课记录、课表和成绩，帮助你制定选课计划、分析课程冲突、规划学分。') }}</div>
               </div>
 
               <div class="ai-mascot" aria-hidden="true">
@@ -1081,6 +1081,11 @@ async function deleteSession(id: string) {
 function clear() {
   if (!messages.value.length) return
   messages.value = []; history.value = []; error.value = ''
+  freshTopicTip.value = true
+  setTimeout(() => { freshTopicTip.value = false }, 6000)
+  successFlash.value = true
+  if (successTimer) clearTimeout(successTimer)
+  successTimer = setTimeout(() => { successFlash.value = false }, 2500)
   if (currentId.value) {
     const id = currentId.value
     sessionList.value = sessionList.value.filter(x => x.id !== id)
@@ -1152,6 +1157,9 @@ const error = ref('')
 
 /** 输入框是否聚焦（用于 LISTENING 状态） */
 const inputFocused = ref(false)
+/** 新话题轻提示：clear() 后 6 秒内首页副标题换成衔接句 */
+const freshTopicTip = ref(false)
+
 /** 一次回复刚结束的确认窗口（用于 SUCCESS 状态） */
 const successFlash = ref(false)
 let successTimer: ReturnType<typeof setTimeout> | null = null

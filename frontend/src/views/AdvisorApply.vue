@@ -406,6 +406,7 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 const auth = useAuthStore()
@@ -470,8 +471,9 @@ async function applyTopic(tp: any) {
     t('申领课题'), { type: 'info', confirmButtonText: t('确定'), cancelButtonText: t('再想想') }) } catch { return }
   applyingTopic.value = true
   try {
-    await http.post('/advisor/apply', { teacherId: tp.teacherId, topic: tp.title })
+    await http.post('/advisor/apply', { teacherId: tp.teacherId, topic: tp.title }, { silentBot: true })
     ElMessage.success(t('已提交为志愿，等待 {n} 老师审批', { n: tp.teacherName }))
+    narrate('advisor.applyTopic', { teacher: tp.teacherName, topic: tp.title })
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('申领失败')) }
   applyingTopic.value = false
@@ -496,8 +498,10 @@ async function publishTopic() {
   if (topicSubmitting.value || !pubForm.value.title.trim()) return
   topicSubmitting.value = true
   try {
-    await http.post('/advisor/topics', pubForm.value)
+    const title = pubForm.value.title
+    await http.post('/advisor/topics', pubForm.value, { silentBot: true })
     ElMessage.success(t('课题已发布到课题库'))
+    narrate('advisor.publishTopic', { topic: title })
     pubForm.value = { title: '', direction: '', description: '' }
     await Promise.all([loadTopics(), load()])
   } catch (e: any) { ElMessage.error(e?.message || t('发布失败')) }
@@ -804,7 +808,10 @@ async function load() {
 async function apply(a: any) {
   const n = pendingCount.value + 1
   try { await ElMessageBox.confirm(t('确定将 {n} 设为第{c}志愿？任一志愿被导师确认后，其余志愿将自动失效。', { n: a.teacherName, c: n }), t('提交志愿'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.post('/advisor/apply', { teacherId: a.teacherId }); ElMessage.success(t('已提交为第{n}志愿，等待导师审批', { n })); load() }
+  try {
+    await http.post('/advisor/apply', { teacherId: a.teacherId }, { silentBot: true }); ElMessage.success(t('已提交为第{n}志愿，等待导师审批', { n })); load()
+    narrate('advisor.apply', { n, teacher: a.teacherName })
+  }
   catch (e: any) { ElMessage.error(e?.message || t('申请失败')) }
 }
 
@@ -813,8 +820,9 @@ async function cancelApply(g: any) {
   try { await ElMessageBox.confirm(t('确定撤销对「{n}」的志愿？撤销后志愿序不变，可继续申请新导师。', { n: g.teacherName || '' }), t('撤销志愿'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
   cancelling.value = true
   try {
-    await http.post('/advisor/cancel/' + g.id)
+    await http.post('/advisor/cancel/' + g.id, {}, { silentBot: true })
     ElMessage.success(t('志愿已撤销'))
+    narrate('advisor.cancelApply')
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('撤销失败')) } finally { cancelling.value = false }
 }

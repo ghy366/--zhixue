@@ -332,14 +332,17 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { useNavBotStore } from '@/stores/navBot'
 import http from '@/api'
 import EChart from '@/components/charts/EChart.vue'
 import ArkHud from '@/components/ArkHud.vue'
 import { PALETTE, TOOLTIP } from '@/utils/echarts'
 import { useCountUp } from '@/utils/useCountUp'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 
 const auth = useAuthStore()
+const navBot = useNavBotStore()
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 
 const systemConfig = reactive<Record<string, any>>({})
@@ -994,6 +997,14 @@ async function loadData() {
 onMounted(() => {
   auth.loadFromStorage()
   loadData()
+  // 时空导航员：首页问候，10s 后自动回待机
+  if (sessionStorage.getItem('zhixue_just_login')) {
+    sessionStorage.removeItem('zhixue_just_login')
+    const roleCn = ({ student: '学生', teacher: '教师', admin: '管理员' } as Record<string, string>)[auth.user?.role || 'student'] || '学生'
+    narrate('auth.welcome', { name: auth.user?.name || t('同学'), role: roleCn })
+  } else {
+    navBot.setScene('navigating', `你好，${auth.user?.name || '同学'}！我是你的时空导航员，选课路上的问题随时问我。`, 10000)
+  }
 })
 </script>
 

@@ -323,6 +323,7 @@
 import { ref, reactive, toRefs, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { diceCoefficient } from '@/utils/similarity'
 import { initialsOf } from '@/utils/pinyin'
@@ -428,6 +429,7 @@ async function saveForm() {
       targetClassId: form.value.form === 'FOLLOW' ? form.value.targetClassId : null,
     })
     ElMessage.success(t('形式已保存'))
+    narrate('retake.formSaved')
     dialogOpen.value = false
     await load()
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
@@ -456,6 +458,7 @@ async function submitGroup() {
       capacity: gform.value.capacity || null,
     })
     ElMessage.success(r?.message || t('组班成功'))
+    narrate('retake.grouped', { course: group.value?.courseName || group.value?.name || '' })
     groupOpen.value = false
     tab.value = 'classes'
     await load()
@@ -482,6 +485,7 @@ async function saveSchedule() {
       capacity: sform.value.capacity || null,
     })
     ElMessage.success(t('排课已保存'))
+    narrate('retake.scheduleSaved')
     scheduleOpen.value = false
     await load()
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
@@ -497,6 +501,7 @@ async function closeClass(c: any) {
   try {
     const r: any = await http.put(`/teaching-classes/${c.id}/close`, {})
     ElMessage.success(r?.message || t('已停开'))
+    narrate('retake.closed')
     await load()
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }

@@ -10,6 +10,7 @@ import { dict as studentC } from './student_c'
 import { dict as studentB } from './student_b'
 import { dict as studentA } from './student_a'
 import { dict as ark } from './ark'
+import { dict as bot } from './bot'
 
 /** 全部英文字典合并（key = 中文原文） */
 export const en: Record<string, string> = {
@@ -25,4 +26,5 @@ export const en: Record<string, string> = {
   ...studentB,
   ...studentA,
   ...ark,
+  ...bot,
 }

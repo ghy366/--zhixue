@@ -86,6 +86,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { ElMessage } from 'element-plus'
 
@@ -142,8 +143,10 @@ async function load() {
 async function assign(p: any) {
   assigning.value = p.advisorId
   try {
-    const r: any = await http.post('/workspace/assign-reviewer', { advisorId: p.advisorId, reviewerId: p._reviewerId })
+    const reviewer = teachers.value.find((x: any) => x.id === p._reviewerId)
+    const r: any = await http.post('/workspace/assign-reviewer', { advisorId: p.advisorId, reviewerId: p._reviewerId }, { silentBot: true })
     ElMessage.success(r?.message || r?.data?.msg || '已指派')
+    narrate('graduateMgr.assign', { student: p.studentName, topic: p.topic, reviewer: reviewer?.name || '' })
     await load()
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || e?.message || '指派失败')

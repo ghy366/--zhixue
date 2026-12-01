@@ -107,6 +107,9 @@
           :required="sumRequired"
           :gap="sumGap"
           :current-semester-no="galaxyCurSem"
+          :categories="cats"
+          :missing-names="skyMissingNames"
+          :all-done="allDone"
         />
       </div>
     </div>
@@ -253,10 +256,12 @@ import http from '@/api'
 import IntentPointsDialog from '@/components/IntentPointsDialog.vue'
 import GradGalaxy3D from '@/components/GradGalaxy3D.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useNavBotStore } from '@/stores/navBot'
 import { t } from '@/i18n'
 import { semesterTitle, isZsbUser } from '@/utils/semester'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 const auth = useAuthStore()
+const navBot = useNavBotStore()
 
 /* ===== 视图 Tab：毕业总览 / 按学期进度 ===== */
 const gradTab = ref<'overview' | 'semesters'>('overview')
@@ -294,6 +299,14 @@ function missingRow(c: any): any[] {
   return (c.missing || missingList.value || []).map((n: string) => ({ name: n, retaking: false }))
 }
 const doneCount = computed(() => cats.value.filter(c => c.done).length)
+/** 星图用：必修未通过的课程名清单（一眼看清毕业卡在哪几门） */
+const skyMissingNames = computed<string[]>(() => {
+  const req = cats.value.find(c => c.key === '必修')
+  if (!req) return []
+  const rows = missingRow(req)
+  if (rows.length) return rows.map((d: any) => d.name).filter(Boolean)
+  return (req.missing || missingList.value || []).map((n: any) => typeof n === 'string' ? n : n?.name).filter(Boolean)
+})
 
 /** 必修课按培养方案学期分组进度（后端 GraduationService.summary().semesters） */
 /** 学期进度只呈现「已开学」的学期：未来学期对学生隐藏，到相应学期才开放（课程由教务开学前排定） */
@@ -505,7 +518,18 @@ async function submitIntent(points: number) {
     enrollingId.value = null
   }
 }
-onMounted(load)
+onMounted(() => {
+  // 学分规划：数据就绪后机器人核心亮起，播报毕业缺口
+  load().then(() => {
+    navBot.setScene('planning', sumGap.value > 0
+      ? `正在梳理你的学分规划：还差 ${sumGap.value} 学分毕业，缺口课程已标在星图上。`
+      : '你的毕业学分已全部达标，可以准备申请毕业啦！', 8000)
+  }).catch(() => {})
+})
+// 切到星图时重新点亮规划态（配色与展开动画更明显）
+watch(skyMode, (m) => {
+  if (m === 'sky') navBot.setScene('planning', '毕业星图已展开，点左上角类别可高亮对应课程。', 6000)
+})
 </script>
 
 <style scoped>

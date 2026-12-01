@@ -151,6 +151,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http from '@/api'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 
 const auth = useAuthStore()
@@ -295,12 +296,19 @@ async function saveGrade(s: any) {
       regularScore: editRegular.value === '' ? null : editRegular.value,
       finalScore: editFinal.value === '' ? null : editFinal.value,
       examType,
-    })
+    }, { silentBot: true })
     ElMessage.success(r?.message || (examType
       ? (examType === 'makeup' ? t('补考成绩已保存') : t('重修成绩已保存'))
       : t('成绩已保存')))
     editingId.value = null
     await loadStudents()
+    {
+      const fresh = students.value.find((x: any) => x.studentId === s.studentId)
+      const left = students.value.filter((x: any) => x.totalScore == null).length
+      const score = fresh?.totalScore
+      if (score != null) narrate('grade.saved', { student: s.studentName, course: selectedCourse.value.courseName, score, left })
+      else narrate('grade.savedNoCount', { student: s.studentName, course: selectedCourse.value.courseName })
+    }
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || e?.message || t('保存失败'))
   }

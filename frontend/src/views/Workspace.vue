@@ -147,6 +147,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { ElMessage } from 'element-plus'
 import WorkspaceDetail from './WorkspaceDetail.vue'
@@ -172,8 +173,9 @@ async function loadReviewTasks() {
 }
 async function submitReview(rt: any) {
   try {
-    await http.post('/workspace/review-score', { advisorId: rt.advisorId, score: rt._score, comment: rt._comment })
+    await http.post('/workspace/review-score', { advisorId: rt.advisorId, score: rt._score, comment: rt._comment }, { silentBot: true })
     ElMessage.success(t('评阅评分已提交'))
+    narrate('workspace.review', { student: rt.studentName || t('该学生'), score: rt._score })
     await loadReviewTasks()
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || e?.message || t('提交失败'))

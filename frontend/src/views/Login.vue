@@ -327,6 +327,7 @@ async function doLogin() {
     if (r.success) {
       auth.setToken(r.data.token)
       auth.setUser(r.data.user)
+      sessionStorage.setItem('zhixue_just_login', '1')
       if (remember.value) localStorage.setItem('zhixue_remember', form.no)
       /* 成功：卡片转亮 → 星图收束 → 按角色跳转 */
       loginOk.value = true

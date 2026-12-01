@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 
 const rows = ref<any[]>([])
@@ -47,9 +48,10 @@ async function save() {
   try {
     const body = { ...form }
     const r: any = editing.value
-      ? await http.put('/ai/channels/' + form.id, body)
-      : await http.post('/ai/channels', body)
+      ? await http.put('/ai/channels/' + form.id, body, { silentBot: true })
+      : await http.post('/ai/channels', body, { silentBot: true })
     ElMessage.success(r?.message || '已保存')
+    narrate('aiChannels.save')
     dialog.value = false
     load()
   } catch (e: any) { ElMessage.error(e?.message || '保存失败') }
@@ -70,8 +72,10 @@ async function toggle(row: any) {
 async function test(row: any) {
   testingId.value = row.id
   try {
-    const r: any = await http.post('/ai/channels/' + row.id + '/test', {})
+    const r: any = await http.post('/ai/channels/' + row.id + '/test', {}, { silentBot: true })
     const d = r?.data || {}
+    if (d.ok) narrate('aiChannels.testOk', { name: d.channel || row.name, model: d.model, ms: d.ms })
+    else narrate('aiChannels.testFail', { name: row.name, ms: d.ms, error: d.error || '未知' })
     if (d.ok) ElMessageBox.alert(`通道「${d.channel}」可用\n模型：${d.model}\n耗时：${d.ms} ms\n返回：${d.preview || '(空)'}`, '测试成功', { type: 'success' })
     else ElMessageBox.alert(`通道「${row.name}」调用失败\n耗时：${d.ms} ms\n原因：${d.error || '未知'}`, '测试失败', { type: 'error' })
   } catch (e: any) { ElMessage.error(e?.message || '测试失败') }
@@ -102,8 +106,9 @@ async function del(row: any) {
 async function syncConfig(overwrite = false) {
   syncing.value = true
   try {
-    const r: any = await http.post('/ai/channels/sync?overwrite=' + overwrite, {})
+    const r: any = await http.post('/ai/channels/sync?overwrite=' + overwrite, {}, { silentBot: true })
     ElMessage.success(r?.message || '已同步')
+    narrate('aiChannels.sync')
     load()
   } catch (e: any) { ElMessage.error(e?.message || '同步失败') }
   finally { syncing.value = false }

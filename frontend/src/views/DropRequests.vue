@@ -134,6 +134,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { diceCoefficient } from '@/utils/similarity'
 import { initialsOf } from '@/utils/pinyin'
@@ -179,8 +180,9 @@ async function approve(r: any) {
       t('同意退课'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') })
   } catch { return }
   try {
-    const res: any = await http.post(`/drop-requests/${r.id}/approve`, {})
+    const res: any = await http.post(`/drop-requests/${r.id}/approve`, {}, { silentBot: true })
     ElMessage.success(res?.message || t('已同意退课'))
+    narrate('drop.approve', { student: r.studentName, course: r.courseName })
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }
@@ -195,8 +197,9 @@ async function reject(r: any) {
     remark = v?.value || ''
   } catch { return }
   try {
-    const res: any = await http.post(`/drop-requests/${r.id}/reject`, { remark })
+    const res: any = await http.post(`/drop-requests/${r.id}/reject`, { remark }, { silentBot: true })
     ElMessage.success(res?.message || t('已驳回申请'))
+    narrate('drop.reject', { student: r.studentName, course: r.courseName })
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }

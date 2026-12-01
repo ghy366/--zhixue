@@ -98,6 +98,7 @@ import { Lock } from '@element-plus/icons-vue'
 import http from '@/api'
 import { encryptPassword } from '@/utils/rsa'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 
 const emit = defineEmits<{ (e: 'logout'): void }>()
@@ -159,9 +160,10 @@ async function onFileChange(e: Event) {
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, SZ, SZ)
         const base64 = canvas.toDataURL('image/jpeg', 0.85)
         form.avatar = base64
-        await http.put('/auth/profile', { avatar: base64 })
+        await http.put('/auth/profile', { avatar: base64 }, { silentBot: true })
         auth.setUser({ ...(auth.user as any), avatar: base64 })
         ElMessage.success(t('头像上传成功'))
+        narrate('profile.avatar')
       }
       img.src = ev.target?.result as string
     } catch (err: any) { ElMessage.error(t('上传失败: {m}', { m: err.message })) }
@@ -174,9 +176,10 @@ async function useEmoji(emoji: string) {
   if (form.avatar === emoji) return
   form.avatar = emoji
   try {
-    await http.put('/auth/profile', { avatar: emoji })
+    await http.put('/auth/profile', { avatar: emoji }, { silentBot: true })
     auth.setUser({ ...(auth.user as any), avatar: emoji })
     ElMessage.success(t('头像已更换'))
+    narrate('profile.avatar')
   } catch (e: any) { ElMessage.error(e?.message || t('更换失败')) }
 }
 
@@ -204,10 +207,11 @@ async function save() {
   saving.value = true
   try {
     const payload: any = { phone: form.phone }
-    await http.put('/auth/profile', payload)
+    await http.put('/auth/profile', payload, { silentBot: true })
     auth.setUser({ ...(auth.user as any), name: form.name })
     takeSnap()
     ElMessage.success(t('保存成功'))
+    narrate('profile.save')
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
   saving.value = false
 }
@@ -222,8 +226,9 @@ function changePwd() {
 async function doChangePwd() {
   pwdLoading.value = true
   try {
-    await http.put('/auth/password', { oldPassword: await encryptPassword(pwd.old), newPassword: await encryptPassword(pwd.new) })
+    await http.put('/auth/password', { oldPassword: await encryptPassword(pwd.old), newPassword: await encryptPassword(pwd.new) }, { silentBot: true })
     ElMessage.success(t('密码修改成功'))
+    narrate('profile.password')
     pwd.old = pwd.new = pwd.confirm = ''
     secOpen.value = false
   } catch (e: any) { ElMessage.error(e?.message || t('密码修改失败')) }

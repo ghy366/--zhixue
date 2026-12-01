@@ -298,10 +298,13 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import http from '@/api'
+import { useNavBotStore } from '@/stores/navBot'
+import { narrate } from '@/utils/botNarration'
 import IntentPointsDialog from '@/components/IntentPointsDialog.vue'
 import { t } from '@/i18n'
 
 const SearchIcon = Search
+const navBot = useNavBotStore()
 
 // 必修课已由系统自动安排进课表，不再出现在选课列表
 const EXCLUDED_CATEGORIES = ['公共必修', '专业必修']
@@ -502,11 +505,15 @@ async function viewDetail(c: any) {
   detailVisible.value = true
   alsoTook.value = []
   alsoLoading.value = true
+  // 选课推荐：分析课程时机器人进入思考态
+  navBot.setScene('thinking', `正在分析「${c.name}」的选课数据与录取参考…`, 0)
   try {
     const r = await http.get(`/courses/${c.id}/also-took?n=6`)
     alsoTook.value = r?.data || []
   } catch { alsoTook.value = [] }
   alsoLoading.value = false
+  // 分析完成：say() 立即替换常驻的 thinking 气泡，避免确认消息堵进队列永久播不出
+  navBot.say(`「${c.name}」分析完成，可参考右侧录取线做决策。`, 3500)
 }
 function openAlso(tk: any) {
   const found = courses.value.find(c => c.id === tk.courseId)
@@ -533,8 +540,26 @@ async function loadRecent() {
     recent.value = next
   } catch { /* 战况流失败不影响主页面 */ }
 }
-onMounted(() => { loadRecent(); warTimer = setInterval(loadRecent, 15000) })
-onBeforeUnmount(() => { if (warTimer) clearInterval(warTimer) })
+onMounted(() => { loadRecent(); warTimer = setInterval(loadRecent, 15000); windowTimer = setInterval(pollWindow, 30000) })
+onBeforeUnmount(() => { if (warTimer) clearInterval(warTimer); if (windowTimer) clearInterval(windowTimer) })
+
+/* 轮次/错峰窗口轮询：管理员开启选课或本人窗口到点时，30s 内机器人主动播报衔接 */
+let windowTimer: any = null
+async function pollWindow() {
+  try {
+    const [cfg, w]: any[] = await Promise.all([
+      http.get('/system/config').catch(() => null),
+      http.get('/system/my-window').catch(() => null),
+    ])
+    if (cfg?.data) systemConfig.value = cfg.data
+    myWindow.value = w?.data || null
+    const nowOpen = canSelect.value
+    if (prevCanSelect !== null && !prevCanSelect && nowOpen) {
+      narrate('courses.roundOpened', { round: currentRound.value })
+    }
+    prevCanSelect = nowOpen
+  } catch {}
+}
 
 function distOf(c: any): number[] {
   const d = c?.guide?.dist?.counts
@@ -559,8 +584,9 @@ async function enroll(c: any, isDrop: boolean) {
     if (isDrop) {
       await ElMessageBox.confirm(t('确定退选「{name}」？', { name: c.name }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') })
       busyId.value = c.id
-      await http.post('/enrollments/drop', { courseId: c.id })
+      await http.post('/enrollments/drop', { courseId: c.id }, { silentBot: true })
       ElMessage.success(t('已退选'))
+      narrate('courses.drop', { course: c.name })
     } else {
       // 候补：有在修选修课时弹「换课保底」选择，否则直接加入队列
       if (swapCandidates.value.length) {
@@ -571,8 +597,9 @@ async function enroll(c: any, isDrop: boolean) {
         return
       }
       busyId.value = c.id
-      await http.post('/waitlist/join', { courseId: c.id })
+      await http.post('/waitlist/join', { courseId: c.id }, { silentBot: true })
       ElMessage.success(t('已加入候补队列'))
+      narrate('courses.waitJoin', { course: c.name })
     }
     load()
   } catch (e: any) {
@@ -595,10 +622,16 @@ async function confirmJoinWait() {
     await http.post('/waitlist/join', {
       courseId: c.id,
       swapFromCourseId: waitSwapOn.value ? waitSwapFrom.value : null,
-    })
+    }, { silentBot: true })
     ElMessage.success(waitSwapOn.value
       ? t('已加入候补并挂上换课保底：递补确认后自动换课')
       : t('已加入候补队列'))
+    if (waitSwapOn.value) {
+      const fromName = swapCandidates.value.find((s: any) => s.courseId === waitSwapFrom.value)?.courseName || ''
+      narrate('courses.swapHold', { to: c.name, from: fromName })
+    } else {
+      narrate('courses.waitJoin', { course: c.name })
+    }
     waitSwapVisible.value = false
     await load()
   } catch (e: any) {
@@ -615,14 +648,26 @@ async function cancelWait(c: any) {
   } catch { return }
   busyId.value = c.id
   try {
-    await http.post('/waitlist/cancel', { courseId: c.id })
+    await http.post('/waitlist/cancel', { courseId: c.id }, { silentBot: true })
     ElMessage.success(t('已退出候补'))
     await load()
+    narrate('enrollments.cancelWait', { course: c.name })
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) } finally { busyId.value = null }
 }
 
 /** 打开投入积分弹窗：选课开放 → 正式报名；未开放 → 收藏意向 */
 function openPoints(c: any) {
+  // 前置校验也要有回应：积分用尽 / 门数到顶时机器人说明原因和出路
+  if (canSelect.value) {
+    if (remaining.value <= 0 && !c.myIntent) {
+      narrate('courses.noPoints', { pool: pointPool.value, course: c.name })
+      return
+    }
+    if (maxCourses.value && enrolledCount.value >= maxCourses.value && (c.category || '').includes('公共选修')) {
+      narrate('courses.maxCourses', { max: maxCourses.value })
+      return
+    }
+  }
   pendingCourse.value = c
   dialogMode.value = canSelect.value ? 'enroll' : 'intent'
   pointsVisible.value = true
@@ -639,9 +684,10 @@ async function cancelEnroll(c: any) {
   } catch { return }
   busyId.value = c.id
   try {
-    const r: any = await http.post('/enrollments/drop', { courseId: c.id })
+    const r: any = await http.post('/enrollments/drop', { courseId: c.id }, { silentBot: true })
     ElMessage.success(r?.message || t('已撤销报名'))
     await load()
+    narrate('courses.cancelEnroll', { course: c.name, points: c.myPoints ?? 0, remaining: remaining.value })
   } catch (e: any) {
     ElMessage.error(e?.message || t('取消失败'))
   } finally { busyId.value = null }
@@ -659,11 +705,14 @@ async function toggleIntent(c: any) {
   busyId.value = c.id
   try {
     if (c.myIntent) {
-      await http.post('/intents/remove', { courseId: c.id })
+      const back = c.myIntentPoints ?? 10
+      await http.post('/intents/remove', { courseId: c.id }, { silentBot: true })
       ElMessage.success({ message: t('已移出意向：{name}', { name: c.name }), duration: 1500 })
+      narrate('courses.intentRemove', { course: c.name, points: back, remaining: remaining.value + back })
     } else {
-      await http.post('/intents/add', { courseId: c.id, points: 10 })
+      await http.post('/intents/add', { courseId: c.id, points: 10 }, { silentBot: true })
       ElMessage.success({ message: t('已加入意向：{name}（默认 10 分，点「意向中」可调整）', { name: c.name }), duration: 2500 })
+      narrate('courses.intentAdd', { course: c.name, points: 10 })
     }
     await load()
   } catch (e: any) {
@@ -685,21 +734,39 @@ async function submitPoints(points: number, swapFrom?: number | null) {
   const enrollMode = dialogMode.value === 'enroll'
   try {
     if (enrollMode && swapFrom) {
-      const r: any = await http.post('/enrollments/swap', { fromCourseId: swapFrom, toCourseId: c.id, points })
-      if (c.myIntent) { try { await http.post('/intents/remove', { courseId: c.id }) } catch {} }
+      const fromName = swapCandidates.value.find((s: any) => s.courseId === swapFrom)?.courseName || ''
+      const r: any = await http.post('/enrollments/swap', { fromCourseId: swapFrom, toCourseId: c.id, points }, { silentBot: true })
+      if (c.myIntent) { try { await http.post('/intents/remove', { courseId: c.id }, { silentBot: true }) } catch {} }
       ElMessage.success({ message: r?.message || t('换课保底已挂起'), duration: 3600 })
+      narrate('courses.swapHold', { to: c.name, from: fromName })
     } else if (enrollMode) {
-      const r: any = await http.post('/enrollments/enroll', { courseId: c.id, points })
+      const r: any = await http.post('/enrollments/enroll', { courseId: c.id, points }, { silentBot: true })
       // 报名成功后清掉同一门课的旧意向，避免意向单里残留「已报名」的课程
-      if (c.myIntent) { try { await http.post('/intents/remove', { courseId: c.id }) } catch {} }
+      if (c.myIntent) { try { await http.post('/intents/remove', { courseId: c.id }, { silentBot: true }) } catch {} }
       ElMessage.success({ message: r?.message || t('报名成功！已投入 {n} 积分', { n: points }), duration: 3200 })
+      // 完成选课：带真实竞争线数据分流——低于线走 warning 建议加码/保底
+      const line = guideRec(c)
+      const left = Math.max(0, remaining.value - points)
+      if (line != null && points < line) {
+        narrate('courses.enrollRisk', { course: c.name, points, line, remaining: left })
+      } else {
+        narrate('courses.enrolled', { course: c.name, points, line, zone: line != null ? (points > line ? t('高于线上，较稳') : t('压线，需留意')) : '' })
+      }
     } else {
       // 后端 POST /intents/add 为 upsert，同一课程会覆盖积分
-      await http.post('/intents/add', { courseId: c.id, points })
+      await http.post('/intents/add', { courseId: c.id, points }, { silentBot: true })
       const isEdit = !!c.myIntent
       ElMessage.success(isEdit
         ? t('已把「{name}」调整为 {p} 分', { name: c.name, p: points })
         : t('已加入意向：{name}（投入 {p} 分，选课开放后可一键转正式选课）', { name: c.name, p: points }))
+      const line = guideRec(c)
+      const zone = line == null ? '' : points > line ? t('高于线上，较稳') : points === line ? t('压线，需留意') : t('低于线上，偏险')
+      narrate('courses.intentSave', { course: c.name, points, line, zone })
+      if (!canSelect.value) {
+        const w = myWindow.value
+        if (w && w.staggered && !w.myOpen) narrate('courses.staggerWait', { grade: w.grade, time: fmtAt(w.myOpenAt) })
+        else narrate('courses.notOpen', { round: currentRound.value })
+      }
     }
     pointsVisible.value = false
     await load()
@@ -715,10 +782,12 @@ async function removeIntent() {
   const c = pendingCourse.value
   if (!c) return
   try {
-    await http.post('/intents/remove', { courseId: c.id })
+    const back = c.myIntentPoints ?? 10
+    await http.post('/intents/remove', { courseId: c.id }, { silentBot: true })
     ElMessage.success(t('已移出意向'))
     pointsVisible.value = false
     await load()
+    narrate('courses.intentRemove', { course: c.name, points: back, remaining: remaining.value })
   } catch (e: any) {
     ElMessage.error(e?.message || t('移除失败'))
   }
@@ -774,8 +843,16 @@ async function load() {
     const w: any = await http.get('/system/my-window')
     myWindow.value = w?.data || null
   } catch { myWindow.value = null }
+  // 状态衔接：本人选课窗口从「未开」变「开」时主动播报（首次加载不打扰）
+  const nowOpen = canSelect.value
+  if (prevCanSelect !== null && !prevCanSelect && nowOpen) {
+    narrate('courses.roundOpened', { round: currentRound.value })
+  }
+  prevCanSelect = nowOpen
   loading.value = false
 }
+/** 上一次 load 后的本人可选课状态（null=首次加载，不播报衔接） */
+let prevCanSelect: boolean | null = null
 /* ===== 分页联动：关键字防抖 300ms；筛选变化回第 1 页；切页重新请求 ===== */
 let kwTimer: any = null
 watch(keyword, () => {

@@ -103,6 +103,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
 import { useCountUp } from '@/utils/useCountUp'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 
@@ -155,8 +156,9 @@ async function submit() {
   if (form.content.trim().length < 5) return
   submitting.value = true
   try {
-    const r: any = await http.post('/suggestions', { category: form.category, content: form.content.trim() })
+    const r: any = await http.post('/suggestions', { category: form.category, content: form.content.trim() }, { silentBot: true })
     ElMessage.success(r?.message || t('建议已提交'))
+    narrate('suggestions.submit')
     form.content = ''
     load()
   } catch (e: any) {
@@ -169,8 +171,9 @@ async function handle(s: any, status: string) {
     ElMessage.warning(t('婉拒时请填写回复说明原因')); return
   }
   try {
-    const r: any = await http.post(`/suggestions/${s.id}/handle`, { status, reply: (s._reply || '').trim() })
+    const r: any = await http.post(`/suggestions/${s.id}/handle`, { status, reply: (s._reply || '').trim() }, { silentBot: true })
     ElMessage.success(r?.message || t('已更新'))
+    narrate('suggestions.reply')
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }
@@ -181,8 +184,9 @@ async function remove(s: any) {
       { type: 'warning', confirmButtonText: t('删除'), cancelButtonText: t('取消') })
   } catch { return }
   try {
-    const r: any = await http.delete(`/suggestions/${s.id}`)
+    const r: any = await http.delete(`/suggestions/${s.id}`, { silentBot: true })
     ElMessage.success(r?.message || t('已删除'))
+    narrate('suggestions.remove')
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
 }

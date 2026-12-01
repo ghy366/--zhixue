@@ -22,7 +22,7 @@
       </label>
       <label class="tpc-field">{{ t('入学年级') }}
         <el-select v-model="grade" style="width:120px" @change="loadItems">
-          <el-option :label="t('全年级通用')" :value="null" />
+          <el-option :label="t('全年级通用')" :value="''" />
           <el-option v-for="g in gradeOpts" :key="g" :label="g + ' 级'" :value="g" />
         </el-select>
       </label>
@@ -134,6 +134,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { semesterTitle } from '@/utils/semester'
 const icon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
@@ -147,7 +148,7 @@ const semesters = [1,2,3,4,5,6,7,8]
 const gradeOpts = [2021,2022,2023,2024,2025,2026]
 
 const major = ref<string>('')
-const grade = ref<number | null>(null)
+const grade = ref<number | ''>('')
 const majors = ref<string[]>([])
 const items = ref<any[]>([])
 const stats = ref<any>({})
@@ -206,12 +207,12 @@ async function loadItems() {
     const r: any = await http.get('/training-plan/items', { params: { major: major.value } })
     const all = r?.data || []
     // 前端按年级过滤：显示"通用" + 当前选中年级专属
-    items.value = grade.value == null
+    items.value = grade.value === ''
       ? all.filter((x: any) => x.grade == null)
       : all.filter((x: any) => x.grade == null || x.grade === grade.value)
   } catch (e: any) { ElMessage.error(e?.message || t('加载方案失败')) }
 }
-function onMajorChange() { grade.value = null; loadItems() }
+function onMajorChange() { grade.value = ''; loadItems() }
 
 async function searchCourses(q: string) {
   searching.value = true
@@ -242,10 +243,11 @@ async function confirmAdd() {
   if (!addCourseId.value) return
   try {
     const r: any = await http.post('/training-plan/items', {
-      major: major.value, grade: grade.value, semesterNo: addSem.value, courseId: addCourseId.value,
+      major: major.value, grade: grade.value === '' ? null : grade.value, semesterNo: addSem.value, courseId: addCourseId.value,
     })
     if (r?.success === false) { ElMessage.warning(r?.message || t('添加失败')); return }
     ElMessage.success(t('已加入培养方案'))
+    narrate('training.itemAdded', { course: addCourseOpts.value.find((c: any) => c.id === addCourseId.value)?.name || '', major: major.value || '' })
     addOpen.value = false
     await Promise.all([loadItems(), loadStats(), loadMajors()])
   } catch (e: any) { ElMessage.error(e?.message || t('添加失败')) }
@@ -257,8 +259,9 @@ async function removeItem(row: any) {
       { type: 'warning', confirmButtonText: t('移除'), cancelButtonText: t('取消') })
   } catch { return }
   try {
-    await http.delete('/training-plan/items/' + row.id)
+    await http.delete('/training-plan/items/' + row.id, { silentBot: true })
     ElMessage.success(t('已移除'))
+    narrate('training.itemRemoved')
     await Promise.all([loadItems(), loadStats()])
   } catch (e: any) { ElMessage.error(e?.message || t('移除失败')) }
 }
@@ -279,8 +282,9 @@ async function batchEnsure() {
   } catch { return }
   batching.value = true
   try {
-    const r: any = await http.post('/training-plan/batch-ensure')
+    const r: any = await http.post('/training-plan/batch-ensure', {}, { silentBot: true })
     ElMessage.success(r?.message || t('批量排定完成'))
+    narrate('training.batchEnsure')
     previewOpen.value = false
     await loadStats()
   } catch (e: any) { ElMessage.error(e?.message || t('批量排定失败')) }

@@ -323,6 +323,7 @@
 import { ref, reactive, toRefs, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { encryptPassword } from '@/utils/rsa'
 import { downloadTemplate, pickAndImport } from '@/utils/xlsxImport'
@@ -549,8 +550,10 @@ async function batchReset() {
   try { await ElMessageBox.confirm(t('将选中的 {n} 个账号密码重置为 123456？', { n: selectedIds.value.length }), t('提示'), { type: 'warning' }) } catch { return }
   try {
     const pwd = await encryptPassword('123456')
-    for (const id of selectedIds.value) await http.put(`/admin/users/${id}/reset-password`, { newPassword: pwd })
+    const n = selectedIds.value.length
+    for (const id of selectedIds.value) await http.put(`/admin/users/${id}/reset-password`, { newPassword: pwd }, { silentBot: true })
     ElMessage.success(t('已重置')); selectedIds.value = []; load()
+    narrate('userMgr.batchReset', { n })
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }
 async function batchDelete() {
@@ -718,6 +721,7 @@ async function exportCurrent() {
     document.body.appendChild(a); a.click(); a.remove()
     URL.revokeObjectURL(a.href)
     ElMessage.success(t('已导出 Excel 文件'))
+    narrate('userMgr.export')
   } catch (e: any) { ElMessage.error(e?.message || t('导出失败')) }
 }
 
@@ -738,17 +742,18 @@ async function save() {
     if (form.password) payload.password = await encryptPassword(form.password)
     else if (!form.id) payload.password = await encryptPassword('123456')
     else delete payload.password
-    if (form.id) await http.put(`/admin/users/${form.id}`, payload); else await http.post('/admin/users', payload)
+    if (form.id) await http.put(`/admin/users/${form.id}`, payload, { silentBot: true }); else await http.post('/admin/users', payload, { silentBot: true })
     ElMessage.success(t('保存成功')); dlg.value = false; load()
+    narrate('userMgr.save', { no: form.no })
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
 }
 async function del(u: any) {
   try { await ElMessageBox.confirm(t('确定删除用户「{name}」？', { name: u.name }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.delete(`/admin/users/${u.id}`); ElMessage.success(t('已删除')); detail.value = null; load() } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
+  try { await http.delete(`/admin/users/${u.id}`, { silentBot: true }); ElMessage.success(t('已删除')); detail.value = null; load(); narrate('userMgr.delete', { no: u.no }) } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
 }
 async function resetPwd(u: any) {
   try { await ElMessageBox.confirm(t('确定重置「{name}」的密码为 123456？', { name: u.name }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.put(`/admin/users/${u.id}/reset-password`, { newPassword: await encryptPassword('123456') }); ElMessage.success(t('已重置')) } catch (e: any) { ElMessage.error(e?.message || t('重置失败')) }
+  try { await http.put(`/admin/users/${u.id}/reset-password`, { newPassword: await encryptPassword('123456') }, { silentBot: true }); ElMessage.success(t('已重置')); narrate('userMgr.reset', { no: u.no }) } catch (e: any) { ElMessage.error(e?.message || t('重置失败')) }
 }
 
 /* —— 加载（服务端分页唯一出口） —— */

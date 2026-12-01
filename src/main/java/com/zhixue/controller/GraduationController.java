@@ -74,13 +74,13 @@ public class GraduationController {
             return ApiResponse.fail("毕业申请已通过，无需重复提交");
         }
         Map<String, Object> total = (Map<String, Object>) sum.get("total");
-        Map<String, Object> courses = (Map<String, Object>) sum.get("courses");
+        Map<String, Object> gpaInfo = gradeService.gpaOfStudent(userId);
         GraduationApplication a = new GraduationApplication();
         a.setStudentId(userId);
         a.setCreditsEarned((Integer) total.get("earned"));
         a.setCreditsRequired((Integer) total.get("required"));
-        a.setCourseCount((Integer) courses.get("earned"));
-        Map<String, Object> gpaInfo = gradeService.gpaOfStudent(userId);
+        // summary() 不返回 courses 键；课程数取 GPA 快照中的真实已修门数，避免 NPE
+        a.setCourseCount((Integer) gpaInfo.get("courseCount"));
         a.setGpaSnapshot(gpaInfo.get("gpa") == null ? null
                 : Double.valueOf(String.valueOf(gpaInfo.get("gpa"))));
         // 毕设总评快照（导师评分 40% + 答辩组评分 60%）

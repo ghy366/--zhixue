@@ -7,8 +7,8 @@
         <span class="page-sub">{{ t('已录取课程的上课安排 · 选课结果确定后按此课表上课') }}</span>
       </div>
       <el-radio-group v-model="period" size="default">
-        <el-radio-button label="week">{{ t('周视图') }}</el-radio-button>
-        <el-radio-button label="day">{{ t('日视图') }}</el-radio-button>
+        <el-radio-button value="week">{{ t('周视图') }}</el-radio-button>
+        <el-radio-button value="day">{{ t('日视图') }}</el-radio-button>
       </el-radio-group>
     </div>
 
@@ -23,7 +23,7 @@
         <span class="wn-chev">›</span>
       </button>
       <button class="wn-btn" @click="changeWeek(1)" :disabled="week>=18">›</button>
-      <button class="wn-reset" @click="week = curWeek"><i class="bic" v-html="svgIcon('refresh')"></i>{{ t('重置') }}</button>
+      <button class="wn-reset" @click="resetWeek"><i class="bic" v-html="svgIcon('refresh')"></i>{{ t('重置') }}</button>
       <button class="wn-export" @click="exportIcs"><i class="bic" v-html="svgIcon('calendar')"></i>{{ t('导出日历') }}</button>
       <button class="wn-export" @click="exportPng"><i class="bic" v-html="svgIcon('download')"></i>{{ t('导出图片') }}</button>
     </div>
@@ -171,8 +171,8 @@
         <div class="section-title"><i class="bic" v-html="svgIcon('map-pin')"></i>{{ t('我的校园地图') }}</div>
         <div style="display:flex;gap:8px;align-items:center">
           <el-radio-group v-if="showMap" v-model="mapMode" size="small">
-            <el-radio-button label="3d">{{ t('3D 模型') }}</el-radio-button>
-            <el-radio-button label="2d">{{ t('平面地图') }}</el-radio-button>
+            <el-radio-button value="3d">{{ t('3D 模型') }}</el-radio-button>
+            <el-radio-button value="2d">{{ t('平面地图') }}</el-radio-button>
           </el-radio-group>
           <button class="btn btn-ghost btn-sm" @click="showMap = !showMap">{{ showMap ? t('收起地图') : t('展开地图') }}</button>
         </div>
@@ -247,11 +247,16 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue'
 import http from '@/api'
+import { useNavBotStore } from '@/stores/navBot'
+import { narrate, narrateSoft } from '@/utils/botNarration'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import CampusMap from '@/components/CampusMap.vue'
 import CampusMap3D from '@/components/CampusMap3D.vue'
 import { buildingOf, CAMPUS_BUILDINGS } from '@/utils/campusConfig'
-import { t } from '@/i18n'
+import { t, getLocale } from '@/i18n'
+import { isGraduationProjectOpen } from '@/utils/graduationAccess'
+
+const navBot = useNavBotStore()
 
 const showMap = ref(true)
 const mapMode = ref<'3d' | '2d'>('2d')
@@ -259,6 +264,10 @@ const mapMode = ref<'3d' | '2d'>('2d')
 /* 毕业设计导师：与毕设工作台同源（/workspace/my 会触发「课程教师→毕设导师」同步） */
 const thesisAdvisorName = ref('')
 async function loadThesisAdvisor() {
+  // 毕业设计模块仅大四开放：非大四学生不再触发 /workspace/my 的导师同步
+  let u: any = {}
+  try { u = JSON.parse(localStorage.getItem('zhixue_user') || '{}') } catch { /* ignore */ }
+  if (!isGraduationProjectOpen(u)) { thesisAdvisorName.value = ''; return }
   try {
     const r: any = await http.get('/workspace/my')
     const list = r?.success ? (r.data || []) : []
@@ -286,6 +295,7 @@ async function locateOnMap(loc?: string) {
   // 等 three.js 场景完成初始化（动态 import + 建 mesh）
   await new Promise(r => setTimeout(r, 500))
   map3dRef.value?.focusBuilding(b)
+  narrate('schedule.located', { place: b })
   // 定位时始终把地图滚入视口：地图已展开但可能在视口外（页面较长），不滚动会导致飞行动画不可见
   document.querySelector('.campus-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -532,6 +542,46 @@ const dayLabel = computed(() => {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${t('周')}${t(DAYS[d.getDay()])}`
 })
 
+/** 气泡里的星期名：中文「周三」、英文「Wed」，避免「今天三有课」这种别扭读法 */
+function dayName(d: number): string {
+  const en = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  return getLocale() === 'zh' ? t('周') + t(DAYS[d % 7]) : en[d % 7]
+}
+
+/** 课表加载完，把今天的课读给机器人（轻广播：空闲才播，不打断别的动作） */
+function narrateToday() {
+  const list = todayClasses.value
+  if (!list.length) { narrateSoft('schedule.todayFree'); return }
+  const first = list[0]
+  const p = periods.find(pp => pp.key === first.period)
+  narrateSoft('schedule.todayHas', {
+    day: dayName(new Date().getDay()),
+    n: list.length,
+    time: p ? `${p.from}-${p.to}` : (first.timeLabel || ''),
+    course: first.name,
+    room: first.classroom || t('待定'),
+  })
+}
+
+/** 切周后播报本周课量：全部取自当前真实课表，不编造 */
+function narrateWeek() {
+  const byDay = new Map<number, number>()
+  for (const it of items.value) byDay.set(it.dayOfWeek, (byDay.get(it.dayOfWeek) || 0) + 1)
+  let busyDay = 0, m = 0
+  byDay.forEach((v, k) => { if (v > m) { m = v; busyDay = k } })
+  narrateSoft('schedule.weekChanged', {
+    week: week.value,
+    n: items.value.length,
+    busyDay: dayName(busyDay),
+    m,
+  })
+}
+
+function resetWeek() {
+  week.value = curWeek.value
+  narrateSoft('schedule.weekReset', { week: week.value })
+}
+
 function openWeekPicker() {
   if (weekBtn.value) {
     const r = weekBtn.value.getBoundingClientRect()
@@ -543,7 +593,7 @@ function openWeekPicker() {
 }
 function changeWeek(d: number) {
   const n = Math.min(18, Math.max(1, week.value + d))
-  if (n !== week.value) week.value = n
+  if (n !== week.value) { week.value = n; narrateWeek() }
 }
 async function confirmWeekPicker() {
   week.value = weekSel.value
@@ -551,8 +601,19 @@ async function confirmWeekPicker() {
   viewSem.value = semSel.value
   showWeekPicker.value = false
   if (semChanged) await loadSchedule()
+  narrateWeek()
 }
-function viewClass(c: any) { currentClass.value = c; showClass.value = true }
+function viewClass(c: any) {
+  currentClass.value = c
+  showClass.value = true
+  const p = periods.find(pp => pp.key === c.period)
+  narrate('schedule.classDetail', {
+    course: c.name,
+    day: dayName(c.dayOfWeek),
+    time: p ? `${p.from}-${p.to}` : '',
+    room: c.classroom || t('待定'),
+  })
+}
 
 /** 课表周视图导出为 PNG 图片（html2canvas 按需加载） */
 const gridRef = ref<HTMLElement | null>(null)
@@ -572,6 +633,7 @@ async function exportPng() {
     a.download = `${t('课表_第{n}周', { n: week.value })}.png`
     document.body.appendChild(a); a.click(); a.remove()
     ElMessage.success(t('课表图片已导出'))
+    narrate('schedule.exportPng')
   } catch (e: any) {
     ElMessage.error(e?.message || t('导出失败，请重试'))
   }
@@ -615,6 +677,7 @@ function exportIcs() {
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
   ElMessage.success(t('已导出 .ics 日历（16周重复），可用手机日历 / Outlook / Google 日历导入'))
+  narrate('schedule.exportIcs')
 }
 
 onMounted(async () => {
@@ -688,6 +751,7 @@ async function loadSchedule() {
     cands.value = allCourses.filter((c: any) =>
       !curIds.has(c.id) && !(c.category || '').includes('必修') && fitMajor(c)
     )
+    narrateToday()
   } catch {
     ElMessage.error(t('课表数据加载失败（服务可能刚重启），请刷新页面重试'))
   }
@@ -736,8 +800,14 @@ function onDrop(_e: DragEvent, day: number, period: string) {
     if (d.day === day && d.period === period) conflicts.push({ name: d.name + t('（试排）') })
   }
   drafts.value.push({ key: `${c.id}-${day}-${period}-${Date.now()}`, courseId: c.id, name: c.name, day, period, conflicts })
-  if (conflicts.length) ElMessage.warning(t('{n} 试排存在 {m} 处时间冲突', { n: c.name, m: conflicts.length }))
-  else ElMessage.success(t('{n} 试排成功，无冲突', { n: c.name }))
+  if (conflicts.length) {
+    ElMessage.warning(t('{n} 试排存在 {m} 处时间冲突', { n: c.name, m: conflicts.length }))
+    // 冲突检测：机器人亮橙光警示
+    navBot.setScene('warning', `检测到「${c.name}」有 ${conflicts.length} 处时间冲突，建议调整上课时段。`, 6000)
+  } else {
+    ElMessage.success(t('{n} 试排成功，无冲突', { n: c.name }))
+    navBot.setScene('confirm', `「${c.name}」试排成功，课表没有冲突，做得好！`, 4500)
+  }
 }
 function draftAt(day: number, period: string) {
   return drafts.value.filter(d => d.day === day && d.period === period)

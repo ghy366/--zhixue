@@ -197,9 +197,14 @@ public class GraduationService {
         List<String> missingRequired = new ArrayList<>();
         List<Map<String, Object>> missingDetails = new ArrayList<>();
         Set<String> missingSeen = new HashSet<>();
+        // 当前学期（缺口清单也要遵守「未来学期对学生隐藏」：未来学期的课不提前进缺口）
+        int curSem = currentSemesterNo(stuGrade, major, java.time.LocalDate.now(),
+                cfg.getSemesterOffset() == null ? 0 : cfg.getSemesterOffset());
         // 必修缺课口径 v2:分母与缺课清单来自培养方案行(教学计划),
         // 与选课/课表/成绩的方案学期完全一致;方案外课程不计入毕业缺口
         for (TrainingPlanCourse row : trainingPlanService.resolvePlanRows(major, stuGrade)) {
+            // 未来学期的必修课尚未开学，学生看不到其排课；缺口清单同样不提前暴露
+            if (row.getSemesterNo() != null && row.getSemesterNo() > curSem) continue;
             Course c = courseService.findById(row.getCourseId());
             if (c == null) continue;   // 方案引用的课程已删除
             if (c.getCategory() == null || !c.getCategory().contains("必修")) continue;
@@ -215,8 +220,6 @@ public class GraduationService {
 
         // 必修课按培养方案学期分组进度（只含必修）：选修从入学到毕业总量达标即可，
         // 必修则是每学期不同的课——任何一学期的必修没过都无法毕业，按学期展示让缺口一目了然。
-        int curSem = currentSemesterNo(stuGrade, major, java.time.LocalDate.now(),
-                cfg.getSemesterOffset() == null ? 0 : cfg.getSemesterOffset());
         Map<Integer, List<Course>> bySem = new TreeMap<>();
         for (TrainingPlanCourse row : trainingPlanService.resolvePlanRows(major, stuGrade)) {
             Course c = courseService.findById(row.getCourseId());

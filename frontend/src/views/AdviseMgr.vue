@@ -252,6 +252,7 @@
 import { ref, reactive, toRefs, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { diceCoefficient } from '@/utils/similarity'
 import { initialsOf } from '@/utils/pinyin'
@@ -419,9 +420,10 @@ async function updateCap(a: any, v: number) {
   }
   savingId.value = a.teacherId
   try {
-    const r: any = await http.post('/advisor/admin/cfg', { teacherId: a.teacherId, teacherCapacity: val })
+    const r: any = await http.post('/advisor/admin/cfg', { teacherId: a.teacherId, teacherCapacity: val }, { silentBot: true })
     a.capacity = val
     ElMessage.success(r?.message || t('{name} 容量已更新为 {n}', { name: a.teacherName, n: val }))
+    narrate('adviseMgr.capSaved', { teacher: a.teacherName, cap: val })
   } catch (e: any) {
     ElMessage.error(errMsg(e, t('更新失败')))
     load()
@@ -438,6 +440,7 @@ async function saveCfg() {
       defaultCapacity: cfg.defaultCapacity
     })
     ElMessage.success(r?.message || t('配置已保存'))
+    narrate('adviseMgr.cfgSaved')
     load()
   } catch (e: any) {
     ElMessage.error(errMsg(e, t('保存失败')))

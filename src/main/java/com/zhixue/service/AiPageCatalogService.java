@@ -50,6 +50,8 @@ public class AiPageCatalogService {
                 "我任教课程收到的学生评价", "评价|评分|口碑|评课|学生评价", "teacher");
         add("graduation", "毕业进度", "graduation", "/api/graduation/summary",
                 "四大学分缺口、完成度、推荐补修课程", "毕业|学分|缺口|毕业进度|培养方案|达标", "student");
+        add("academic-report", "学业报告", "academic-report", "/api/ai-report/latest",
+                "AI 生成的学业诊断报告：GPA、排名、毕业缺口与选课建议", "学业报告|诊断|分析报告|学情|AI报告|规划", "student");
         add("suggestions", "意见反馈", "suggestions", "/api/suggestions/mine",
                 "我提交的反馈与管理员回复", "反馈|建议|意见|投诉|建议箱|我的反馈", "student");
         add("suggestions-admin", "意见反馈", "suggestions", "/api/suggestions",

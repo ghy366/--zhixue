@@ -111,7 +111,7 @@
                 <text :x="row.x0" :y="row.y - 15" text-anchor="middle" class="rd-tl-time">{{ fmtTL(row.openAt) }}</text>
                 <text v-if="row.closeAt" :x="row.x1" :y="row.x1 - row.x0 < 120 ? row.y + 26 : row.y - 15" text-anchor="middle" class="rd-tl-time" :class="{ drop: row.x1 - row.x0 < 120 }">{{ fmtTL(row.closeAt) }}</text>
                 <text v-else :x="TLW - 14" :y="row.y - 15" text-anchor="end" class="rd-tl-time open">{{ t('未设截止 →') }}</text>
-</template>
+              </template>
               <text v-else :x="GUTTER + 8" :y="row.y + 4" class="rd-tl-time">{{ t('未设置时间') }}</text>
 
               <!-- 年级错峰标记 -->
@@ -308,6 +308,7 @@ import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
 import TrainingPlans from './TrainingPlans.vue'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 
@@ -361,7 +362,7 @@ const unknownStudents = ref(0)             // 还没有年级的学生数（grad
 // 与注册页年级下拉保持一致，管理员仍可正常配置错峰。
 const DEFAULT_GRADES = [2021, 2022, 2023, 2024, 2025, 2026]
 const gradeOptions = computed(() => {
-  if (gradeStats.value.length) return gradeStats.value
+  if (gradeStats.value.length) return gradeStats.value.filter((g: any) => g.grade != null)
   return DEFAULT_GRADES.map(g => ({ grade: g, count: null as number | null }))
 })
 let staggerKey = 0
@@ -433,8 +434,9 @@ async function saveStagger() {
   }
   savingStagger.value = true
   try {
-    const r: any = await http.post('/system/stagger', stagger.rows.map(x => ({ roundNo: x.roundNo, grade: x.grade, openAt: iso(x.openAt) })))
+    const r: any = await http.post('/system/stagger', stagger.rows.map(x => ({ roundNo: x.roundNo, grade: x.grade, openAt: iso(x.openAt) })), { silentBot: true })
     ElMessage.success(r?.message || t('错峰配置已保存'))
+    narrate('rounds.staggerSaved')
     await loadStagger()
     loadGradeStats()
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
@@ -555,8 +557,9 @@ async function saveSchedule() {
     await http.post('/system/round-schedule', {
       autoSchedule: schedule.autoSchedule,
       schedules: schedule.rows.map(s => ({ roundNo: s.roundNo, openAt: iso(s.openAt), closeAt: iso(s.closeAt) }))
-    })
+    }, { silentBot: true })
     ElMessage.success(t('时间设置已保存'))
+    narrate('rounds.scheduleSaved')
     await load()
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
   finally { savingSchedule.value = false }
@@ -574,8 +577,9 @@ async function settleNow() {
   } catch { return }
   settling.value = true
   try {
-    const r: any = await http.post('/enrollments/settle', {})
+    const r: any = await http.post('/enrollments/settle', {}, { silentBot: true })
     ElMessage.success((r?.message || t('结算完成')) + ' · 学习轨迹已生成')
+    narrate('rounds.settle', { round: config.value.currentRound ?? 1 })
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('结算失败')) }
   finally { settling.value = false }
@@ -595,8 +599,9 @@ async function setRoundOpen(open: boolean) {
       open ? t('开启选课') : t('关闭选课'),
       { type: 'warning', confirmButtonText: open ? t('开启') : t('关闭'), cancelButtonText: t('取消') }
     )
-    const r: any = await http.post('/system/round-open', { roundOpen: open })
+    const r: any = await http.post('/system/round-open', { roundOpen: open }, { silentBot: true })
     ElMessage.success(r?.message || (open ? t('本轮选课已开启') : t('本轮选课已关闭')))
+    narrate(open ? 'rounds.open' : 'rounds.close', { round: config.value.currentRound ?? 1 })
     load()
   } catch (e: any) { if (e !== 'cancel') ElMessage.error(e?.message || t('操作失败')) }
 }
@@ -613,8 +618,9 @@ async function releaseCapacity() {
   } catch { return }
   releasing.value = true
   try {
-    const r: any = await http.post('/system/release-capacity', {})
+    const r: any = await http.post('/system/release-capacity', {}, { silentBot: true })
     ElMessage.success(r?.message || t('容量已释放'))
+    narrate('rounds.capacityReleased')
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('释放失败')) }
   finally { releasing.value = false }
@@ -628,8 +634,9 @@ async function switchRound() {
   try {
     await ElMessageBox.confirm(t('切换到第 {n} 轮？手动切换将退出自动排班模式。', { n: manualRound.value }), t('切换轮次'),
       { type: 'warning', confirmButtonText: t('切换'), cancelButtonText: t('取消') })
-    await http.post('/system/round', { currentRound: manualRound.value })
+    await http.post('/system/round', { currentRound: manualRound.value }, { silentBot: true })
     ElMessage.success(t('已切换到第 {n} 轮', { n: manualRound.value }))
+    narrate('rounds.switch', { round: manualRound.value })
     load()
   } catch (e: any) { if (e !== 'cancel') ElMessage.error(e?.message || t('操作失败')) }
 }
@@ -659,7 +666,7 @@ async function saveStrategy() {
     await http.post('/system/confirm-minutes', { confirmMinutes: form.confirmMinutes })
   } catch (e: any) { warns.push(t('候补时限：') + (e?.message || t('失败'))) }
   if (warns.length) ElMessage.warning(t('部分保存失败：') + warns.join(t('；')))
-  else ElMessage.success(t('策略已保存'))
+  else { ElMessage.success(t('策略已保存')); narrate('rounds.strategySaved') }
   saving.value = false
   load()
 }
@@ -673,6 +680,7 @@ async function saveGradReqs() {
       gradReqCourses: form.gradReqCourses
     })
     ElMessage.success(r?.message || t('毕业要求已更新'))
+    narrate('rounds.gradReqsSaved')
   } catch (e: any) { ElMessage.error(t('毕业要求：') + (e?.message || t('保存失败'))) }
   saving.value = false
   load()

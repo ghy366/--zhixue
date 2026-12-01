@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { homePath, storedRole } from '@/utils/home'
+import { isGraduationProjectOpen, ensureSemesterOffset } from '@/utils/graduationAccess'
 
 const routes = [
   {
@@ -27,6 +28,7 @@ const routes = [
       { path: 'schedule', name: 'Schedule', component: () => import('@/views/Schedule.vue') },
       { path: 'grades', name: 'Grades', component: () => import('@/views/Grades.vue') },
       { path: 'graduation', name: 'Graduation', component: () => import('@/views/Graduation.vue') },
+      { path: 'academic-report', name: 'AcademicReport', component: () => import('@/views/AcademicReport.vue') },
       { path: 'advisor-apply', name: 'AdvisorApply', component: () => import('@/views/AdvisorApply.vue') },
       { path: 'workspace', name: 'Workspace', component: () => import('@/views/Workspace.vue') },
       { path: 'chat', name: 'Chat', component: () => import('@/views/Chat.vue') },
@@ -74,13 +76,28 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+/** 学生侧毕业设计模块路由：非大四学期直接回首页，防止手输地址绕过菜单隐藏 */
+const GRAD_PROJECT_PAGES = new Set(['/advisor-apply', '/workspace'])
+
+router.beforeEach(async (to, from, next) => {
   const token = localStorage.getItem('zhixue_token')
   if (to.meta.requiresAuth && !token) {
     next('/login')
   } else if (to.path === '/login' && token) {
     next(homePath(storedRole()))
   } else {
+    // 后端拦截器已做最终校验；此处提前拦截，避免非大四学生看到空页面
+    if (token && GRAD_PROJECT_PAGES.has(to.path)) {
+      // 首次进毕设页先等配置返回，避免 offset 默认 0 把大四学生误弹回首页
+      await ensureSemesterOffset()
+      try {
+        const u = JSON.parse(localStorage.getItem('zhixue_user') || '{}')
+        if (u?.role === 'student' && !isGraduationProjectOpen(u)) {
+          next(homePath('student'))
+          return
+        }
+      } catch { /* 用户资料缺失时交给后端拦截 */ }
+    }
     next()
   }
 })

@@ -159,6 +159,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import http from '@/api'
 import { useCountUp } from '@/utils/useCountUp'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import PointsAnalysis from '@/components/analysis/PointsAnalysis.vue'
 import IntentAnalysis from '@/components/analysis/IntentAnalysis.vue'
@@ -356,6 +357,7 @@ function bsTick() {
 async function toggleBigScreen() {
   if (!bigScreen.value) {
     try { await screenRef.value?.requestFullscreen() } catch {}
+    narrate('stats.bigScreen')
   } else {
     try { await document.exitFullscreen() } catch {}
   }

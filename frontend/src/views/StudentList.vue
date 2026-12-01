@@ -245,6 +245,7 @@ import { ref, reactive, toRefs, computed, onMounted, onBeforeUnmount, watch, nex
 import { useRouter } from 'vue-router'
 import http from '@/api'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { diceCoefficient } from '@/utils/similarity'
 import { initialsOf } from '@/utils/pinyin'
@@ -388,6 +389,7 @@ async function selectCourse(c: any) {
     currentStudents.value = r?.data || []
     studentsAll.value = currentStudents.value
     page.value = 1
+    narrate('students.selectCourse', { course: c.courseName, n: currentStudents.value.length })
   } catch { currentStudents.value = []; studentsAll.value = [] }
 }
 

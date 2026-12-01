@@ -169,6 +169,7 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '@/api'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { semesterTitle, isZsbUser } from '@/utils/semester'
 
@@ -329,11 +330,12 @@ async function submit() {
       homework: form.value.homework,
       anonymous: form.value.anonymous,
       content: form.value.content || null,
-    })
+    }, { silentBot: true })
     if (r?.success === false || r?.data?.success === false) {
       ElMessage.error(r?.message || r?.data?.msg || t('提交失败'))
     } else {
       ElMessage.success(editTarget.value ? t('评价已更新') : t('评价已提交，感谢反馈'))
+      narrate(editTarget.value ? 'reviews.update' : 'reviews.submit', { course: formCourse.value.courseName, stars: form.value.rating })
       dialogVisible.value = false
       await load()
     }

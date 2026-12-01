@@ -53,6 +53,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 const list = ref<any[]>([])
@@ -67,8 +68,9 @@ async function advance() {
   } catch { return }
   advancing.value = true
   try {
-    const r: any = await http.post('/system/semester-advance')
+    const r: any = await http.post('/system/semester-advance', {}, { silentBot: true })
     ElMessage.success(r?.message || t('已推进'))
+    narrate('semesters.advance')
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('推进失败')) }
   finally { advancing.value = false }
@@ -83,12 +85,12 @@ async function save() {
   try {
     if (form.id) await http.put(`/semesters/${form.id}`, form)
     else await http.post('/semesters', form)
-    ElMessage.success(t('保存成功')); dlg.value = false; load()
+    ElMessage.success(t('保存成功')); dlg.value = false; load(); narrate('semesters.save', { name: form.name })
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
 }
 async function del(s: any) {
   try { await ElMessageBox.confirm(t('确定删除学期「{n}」？', { n: s.name }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.delete(`/semesters/${s.id}`); ElMessage.success(t('已删除')); load() } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
+  try { await http.delete(`/semesters/${s.id}`, { silentBot: true }); ElMessage.success(t('已删除')); load(); narrate('semesters.delete') } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
 }
 onMounted(load)
 </script>

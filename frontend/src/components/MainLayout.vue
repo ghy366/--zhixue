@@ -190,6 +190,32 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 时空导航员：全系统常驻，点机器人跳转 AI 助手 -->
+    <div v-if="navBotVisible" class="navbot" :class="'is-' + navBot.scene">
+      <Transition name="navbot-bubble">
+        <div v-if="navBot.visible" class="navbot-bubble">
+          <span class="navbot-bubble-dot" />
+          <span class="navbot-bubble-text">
+            <span class="navbot-bubble-ghost" aria-hidden="true">{{ navBot.message }}</span>
+            <span class="navbot-bubble-typed">{{ typedMessage }}</span>
+          </span>
+        </div>
+      </Transition>
+      <button class="navbot-stage" :title="t('打开 AI 助手')" @click="goChatFromBot">
+        <Bot3D :state="navBot.scene" compact />
+        <span class="navbot-tag"><i />{{ navBotSceneText }}</span>
+      </button>
+      <!-- 悬停展开：五态演示控制器（答辩可手动切换查看每态光效） -->
+      <div class="navbot-demo" @mouseenter="navDemoOpen = true" @mouseleave="navDemoOpen = false">
+        <button class="navbot-demo-toggle" @click="navDemoOpen = !navDemoOpen">{{ t('状态演示') }} ▴</button>
+        <div v-if="navDemoOpen" class="navbot-demo-menu">
+          <button v-for="s in navDemoScenes" :key="s.k" :class="{ on: navBot.scene === s.k }" @click="demoScene(s.k)">
+            <i :style="{ background: s.c }" />{{ s.label }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -198,18 +224,39 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import { useNavBotStore } from '@/stores/navBot'
 import { homePath } from '@/utils/home'
 import ProfilePanel from '@/components/ProfilePanel.vue'
+import Bot3D from '@/components/Bot3D.vue'
 import http from '@/api'
 import { t, getLocale, toggleLocale } from '@/i18n'
+import { isGraduationProjectOpen, cacheSemesterOffset } from '@/utils/graduationAccess'
 
 const auth = useAuthStore()
+const navBot = useNavBotStore()
 const router = useRouter()
 const route = useRoute()
 
 const ROLES: Record<string, string> = { student: '学生', teacher: '教师', admin: '管理员' }
 const ROLE_CODE: Record<string, string> = { student: 'STUDENT', teacher: 'TEACHER', admin: 'ADMIN' }
 const roleCode = computed(() => ROLE_CODE[auth.user?.role || 'student'] || 'OPERATOR')
+
+// 气泡打字机：逐字出现，和机器人嘴部开合配合形成"正在说话"的观感
+const typedMessage = ref('')
+let typeTimer: ReturnType<typeof setInterval> | null = null
+watch([() => navBot.message, () => navBot.visible], ([msg, vis]) => {
+  if (typeTimer) { clearInterval(typeTimer); typeTimer = null }
+  if (!vis || !msg) { typedMessage.value = ''; return }
+  typedMessage.value = ''
+  let i = 0
+  typeTimer = setInterval(() => {
+    i += 1
+    typedMessage.value = msg.slice(0, i)
+    if (i >= msg.length) {
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null }
+    }
+  }, 24)
+}, { immediate: true })
 
 // ======== 菜单：学域星图术语（label 显示 / hint 保留原功能名 / code 为英文代号）========
 const NAV: Record<string, any[]> = {
@@ -226,6 +273,7 @@ const NAV: Record<string, any[]> = {
     { page: 'suggestions', icon: 'inbox', label: '意见反馈', hint: '建议箱', code: 'MSG', group: '学业记录' },
     { page: 'advisor-apply', icon: 'graduation-cap', label: '导师匹配', hint: '毕业设计导师', code: 'ADV', group: '课题与毕业' },
     { page: 'workspace', icon: 'folder', label: '课题工作台', hint: '毕业设计工作台', code: 'OPS', group: '课题与毕业' },
+    { page: 'academic-report', icon: 'bar-chart', label: '学业报告', hint: 'AI 学业诊断', code: 'RPT', group: '智能助手' },
     { page: 'chat', icon: 'sparkles', label: 'AI 学业助手', hint: '智能导航 / AI 助手', code: 'AI', group: '智能助手' },
   ],
   teacher: [
@@ -264,9 +312,14 @@ const NAV: Record<string, any[]> = {
 /** 给每项补上分组起始标记与两位小节号，收起态只保留星点 */
 const navItems = computed(() => {
   const list = NAV[auth.user?.role || 'student'] || NAV.student
+  // 毕业设计模块：学生非大四学期隐藏「导师匹配 / 课题工作台」，整组不显示。
+  const gradOpen = isGraduationProjectOpen(auth.user)
+  const visible = (auth.user?.role === 'student' && !gradOpen)
+    ? list.filter(item => item.page !== 'advisor-apply' && item.page !== 'workspace')
+    : list
   let idx = -1
   let last = ''
-  return list.map(item => {
+  return visible.map(item => {
     let groupStart = false
     if (item.group !== last) { idx++; groupStart = true; last = item.group }
     return { ...item, groupStart, groupNo: String(idx + 1).padStart(2, '0') }
@@ -285,7 +338,7 @@ function tickClock() {
 const PAGE_TITLES: Record<string, string> = {
   dashboard: '学习总览', courses: '课程目录', intents: '选课意向', 'my-enrollments': '我的课程',
   waitlist: '候补队列', schedule: '课表日程', grades: '成绩档案', reviews: '课程评价',
-  graduation: '毕业进度', suggestions: '意见反馈', 'advisor-apply': '导师匹配', workspace: '课题工作台',
+  graduation: '毕业进度', 'academic-report': '学业报告', suggestions: '意见反馈', 'advisor-apply': '导师匹配', workspace: '课题工作台',
   chat: 'AI 学业助手', 'teach-courses': '授课课程', 'student-list': '学生名册', 'grade-mgr': '成绩录入',
   advise: '课题指导', 'drop-requests': '退课申请', rounds: '选课轮次', semesters: '学期设置', classrooms: '教室管理',
   'course-mgr': '课程总库', 'user-mgr': '用户管理', announce: '公告管理', stats: '统计报表',
@@ -529,6 +582,29 @@ const mobileOpen = ref(false)      // 移动端抽屉
 // AI 助手页自带一层导航：外层侧栏收成 72px 窄轨，避免双层侧栏把内容挤窄
 // （窄轨上图标仍可点击，导航不丢失；悬停时以覆盖层形式临时展开，不推挤内容）
 const chatMode = computed(() => route.path.replace(/\/+$/, '') === '/chat')
+
+// ======== 时空导航员：全系统常驻小机器人（Chat 页自身有大机器人，隐藏避免双 WebGL）========
+const navBotVisible = computed(() => !chatMode.value && auth.isLoggedIn)
+const navBotSceneText = computed(() => ({
+  idle: '待机中', navigating: '时空导航', thinking: '分析中',
+  planning: '学分规划中', warning: '检测到冲突', confirm: '已完成',
+})[navBot.scene] || '待机中')
+function goChatFromBot() { router.push('/chat') }
+
+// 五态演示控制器（悬停/点击展开，答辩可手动切场景看光效）
+const navDemoOpen = ref(false)
+const navDemoScenes: Array<{ k: any; label: string; c: string; msg: string }> = [
+  { k: 'navigating', label: '时空导航', c: '#5ad0ff', msg: '我是你的时空导航员，选课问题随时问我。' },
+  { k: 'thinking', label: '分析思考', c: '#8ab4ff', msg: '正在分析你的选课数据…' },
+  { k: 'planning', label: '学分规划', c: '#7ee8d0', msg: '正在规划你的毕业路径，核心已点亮。' },
+  { k: 'warning', label: '冲突警示', c: '#ff9d3c', msg: '检测到课表冲突，请注意调整。' },
+  { k: 'confirm', label: '完成确认', c: '#49c8ff', msg: '操作完成，一切就绪！' },
+]
+function demoScene(k: any) {
+  const s = navDemoScenes.find(x => x.k === k)
+  navBot.setScene(k, s?.msg || '', 8000)
+}
+
 const expanded = computed(() =>
   chatMode.value
     ? (hovering.value || mobileOpen.value)   // AI 页：仅悬停/移动端展开（pinned 不生效，防双层侧栏挤压）
@@ -605,6 +681,9 @@ const currentTitle = computed(() => {
 // 切换页面时主内容区回到顶部
 const contentEl = ref<HTMLElement | null>(null)
 watch(() => route.path, () => {
+  // 切页清掉上一页的常驻气泡与堵塞队列：否则某个 holdMs=0 的生成中气泡
+  // 会跨页常驻，用户换到任何页面都看到同一句话、像整个系统卡死。
+  navBot.reset()
   nextTick(() => {
     const c = contentEl.value || document.querySelector('.content')
     if (c) (c as HTMLElement).scrollTo({ top: 0, behavior: 'auto' })
@@ -677,6 +756,8 @@ function logoutFromPanel() {
 onMounted(() => {
   document.documentElement.setAttribute('data-theme', theme.value)
   auth.loadFromStorage()
+  // 拉取学期推进 offset，供「毕业设计模块仅大四开放」判定使用（公开接口，失败静默）
+  http.get('/system/config').then((r: any) => cacheSemesterOffset(r?.data?.semesterOffset)).catch(() => {})
   tickClock()
   clockTimer = window.setInterval(tickClock, 1000)
   connectNotify()
@@ -689,6 +770,7 @@ onBeforeUnmount(() => {
   disconnectNotify()
   if (clockTimer) { clearInterval(clockTimer); clockTimer = null }
   if (collapseTimer) { clearTimeout(collapseTimer); collapseTimer = null }
+  if (typeTimer) { clearInterval(typeTimer); typeTimer = null }
   window.removeEventListener('scroll', onWindowScroll)
   contentEl.value?.removeEventListener('scroll', onContentScroll)
 })
@@ -896,6 +978,37 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .page-fade-enter-active, .page-fade-leave-active { transition: none; }
   .page-fade-enter-from, .page-fade-leave-to { transform: none; }
+}
+
+/* ===== 时空导航员：全系统右下角常驻 ===== */
+.navbot { position: fixed; right: 20px; bottom: 22px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.navbot-stage { pointer-events: auto; position: relative; width: 92px; height: 92px; border-radius: 50%; cursor: pointer; padding: 0; border: 1px solid rgba(148,163,184,.26); background: radial-gradient(circle at 50% 40%, rgba(148,163,184,.10), rgba(5,16,28,.82) 72%); box-shadow: 0 8px 30px rgba(0,0,0,.42); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; overflow: hidden; }
+.navbot-stage:hover { transform: translateY(-3px) scale(1.04); border-color: rgba(148,163,184,.55); box-shadow: 0 12px 36px rgba(0,0,0,.5); }
+.navbot-stage :deep(.bot3d) { width: 100% !important; height: 100% !important; }
+.navbot-tag { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; padding: 2px 7px; border-radius: 999px; font: 600 9px var(--ark-mono, monospace); letter-spacing: .3px; color: #cbd5e1; background: rgba(5,16,28,.82); border: 1px solid rgba(148,163,184,.28); }
+.navbot-tag i { width: 5px; height: 5px; border-radius: 50%; background: #94a3b8; animation: navbot-pulse 1.8s ease-in-out infinite; }
+.navbot.is-confirm .navbot-tag i { animation-duration: 1s; }
+@keyframes navbot-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.navbot-bubble { pointer-events: none; max-width: min(300px, 74vw); display: flex; align-items: flex-start; gap: 7px; padding: 9px 13px; border-radius: 12px; font-size: 12px; line-height: 1.55; color: #e5e7eb; background: rgba(5,16,28,.9); border: 1px solid rgba(148,163,184,.22); box-shadow: 0 8px 26px rgba(0,0,0,.4); backdrop-filter: blur(8px); }
+.navbot-bubble-dot { flex: 0 0 auto; width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: #94a3b8; }
+/* 完整文案用不可见占位撑开气泡宽度，逐字层叠在上面：气泡宽度一开始就是最终宽度，文字从左往右填 */
+.navbot-bubble-text { position: relative; display: block; min-width: 0; }
+.navbot-bubble-ghost { visibility: hidden; }
+.navbot-bubble-typed { position: absolute; inset: 0; }
+.navbot-bubble-enter-active, .navbot-bubble-leave-active { transition: opacity .22s ease, transform .22s ease; }
+.navbot-bubble-enter-from, .navbot-bubble-leave-to { opacity: 0; transform: translateY(6px); }
+/* 五态演示控制器 */
+.navbot-demo { pointer-events: auto; position: relative; }
+.navbot-demo-toggle { padding: 3px 9px; border-radius: 999px; cursor: pointer; font: 600 9px var(--ark-mono, monospace); letter-spacing: .5px; color: #7fb8cc; background: rgba(5,16,28,.7); border: 1px solid rgba(125,211,252,.2); }
+.navbot-demo-toggle:hover { color: #d5edf7; border-color: rgba(125,211,252,.5); }
+.navbot-demo-menu { position: absolute; right: 0; bottom: 24px; display: flex; flex-direction: column; gap: 3px; min-width: 108px; padding: 5px; border-radius: 10px; background: rgba(5,16,28,.94); border: 1px solid rgba(125,211,252,.28); box-shadow: 0 8px 26px rgba(0,0,0,.45); }
+.navbot-demo-menu button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 9px; border-radius: 6px; cursor: pointer; font: 600 10.5px inherit; color: #a7c6d4; background: transparent; border: 1px solid transparent; text-align: left; }
+.navbot-demo-menu button:hover { background: rgba(125,211,252,.1); color: #eaf7ff; }
+.navbot-demo-menu button.on { background: rgba(125,211,252,.16); color: #fff; border-color: rgba(125,211,252,.35); }
+.navbot-demo-menu button i { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+@media (max-width: 640px) {
+  .navbot { right: 12px; bottom: 14px; }
+  .navbot-stage { width: 74px; height: 74px; }
 }
 </style>
 

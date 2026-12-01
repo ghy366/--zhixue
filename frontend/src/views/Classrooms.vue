@@ -253,6 +253,7 @@
 import { ref, reactive, toRefs, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { CAMPUS_BUILDINGS } from '@/utils/campusConfig'
 import {
@@ -553,16 +554,17 @@ async function save() {
   }
   saving.value = true
   try {
-    if (form.id) await http.put(`/classrooms/${form.id}`, payload)
-    else await http.post('/classrooms', payload)
+    if (form.id) await http.put(`/classrooms/${form.id}`, payload, { silentBot: true })
+    else await http.post('/classrooms', payload, { silentBot: true })
     ElMessage.success(form.id ? t('修改已保存') : t('教室创建成功'))
+    narrate('classrooms.save', { room: name, cap: payload.capacity, building: form.building })
     dlg.value = false; load()
   } catch (e: any) { ElMessage.error(e?.message || t('保存失败')) }
   finally { saving.value = false }
 }
 async function del(c: any) {
   try { await ElMessageBox.confirm(t('确定删除「{n}」？', { n: c.name }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.delete(`/classrooms/${c.id}`); ElMessage.success(t('已删除')); crDetail.value = null; load() } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
+  try { await http.delete(`/classrooms/${c.id}`, { silentBot: true }); ElMessage.success(t('已删除')); crDetail.value = null; load(); narrate('classrooms.delete', { room: c.name }) } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
 }
 onMounted(() => { load(); window.addEventListener('keydown', onGlobalKey) })
 onBeforeUnmount(() => { window.removeEventListener('keydown', onGlobalKey) })

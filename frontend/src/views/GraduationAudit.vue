@@ -68,6 +68,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 
@@ -106,8 +107,9 @@ async function audit(a: any, status: string) {
     }
   } catch { return }
   try {
-    const r: any = await http.post(`/graduation/applications/${a.id}/audit`, { status, remark })
+    const r: any = await http.post(`/graduation/applications/${a.id}/audit`, { status, remark }, { silentBot: true })
     ElMessage.success(r?.message || t('已更新'))
+    narrate(status === 'APPROVED' ? 'gradAudit.approve' : 'gradAudit.reject', { student: a.studentName })
     load()
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }

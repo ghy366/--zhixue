@@ -79,6 +79,7 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
 import { useCountUp } from '@/utils/useCountUp'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 const list = ref<any[]>([])
@@ -141,12 +142,19 @@ async function confirm(w: any) {
       { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('再想想') }
     )
   } catch { return }
-  try { await http.post(`/waitlist/confirm/${w.waitlistId}`); ElMessage.success(t('确认成功')); load() }
+  try {
+    await http.post(`/waitlist/confirm/${w.waitlistId}`, {}, { silentBot: true }); ElMessage.success(t('确认成功')); load()
+    if (w.swapFromName) narrate('waitlist.swapConfirm', { to: w.courseName, from: w.swapFromName })
+    else narrate('waitlist.confirm', { course: w.courseName })
+  }
   catch (e: any) { ElMessage.error(e?.message || t('确认失败')) }
 }
 async function cancel(w: any) {
   try { await ElMessageBox.confirm(t('确定取消？'), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.post('/waitlist/cancel', { courseId: w.courseId }); ElMessage.success(t('已取消')); load() }
+  try {
+    await http.post('/waitlist/cancel', { courseId: w.courseId }, { silentBot: true }); ElMessage.success(t('已取消')); load()
+    narrate('waitlist.cancel', { course: w.courseName })
+  }
   catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }
 onMounted(load)

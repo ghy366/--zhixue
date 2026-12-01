@@ -53,6 +53,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type * as ThreeNS from 'three'
+import { semesterTitle } from '@/utils/semester'
 
 type Star = { name: string; group: string; credit: number; semesterNo: number | null; status: string; score: number | null }
 type Cat = { key: string; earned: number; required: number; done?: boolean }

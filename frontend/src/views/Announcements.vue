@@ -53,6 +53,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 
@@ -106,9 +107,11 @@ async function toggle(a: any) {
 
 async function readAll() {
   try {
-    await http.post('/announcements/read-all')
+    const n = list.value.length
+    await http.post('/announcements/read-all', {}, { silentBot: true })
     list.value.forEach(a => { a.read = true })
     ElMessage.success(t('公告已全部标为已读'))
+    narrate('announcements.readAll', { n })
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }
 

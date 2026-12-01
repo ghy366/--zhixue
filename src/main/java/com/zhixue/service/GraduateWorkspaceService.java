@@ -135,11 +135,14 @@ public class GraduateWorkspaceService {
         ensureMilestones(ga.getId());
     }
 
-    /** 组装工作台视图（一个 advisorId 的完整数据） */
-    public Map<String, Object> workspace(Long advisorId, String role) {
+    /** 组装工作台视图（一个 advisorId 的完整数据）；userId 用于归属校验，防止越权读取他人课题 */
+    public Map<String, Object> workspace(Long advisorId, String role, Long userId) {
         GraduateAdvisor ga = gaRepo.findById(advisorId).orElse(null);
         if (ga == null) return null;
         if (!"approved".equals(ga.getStatus())) return null;
+        // 学生只能看自己的师生关系，教师只能看自己指导的；管理员端保留全局查看能力
+        if ("student".equals(role) && !Objects.equals(ga.getStudentId(), userId)) return null;
+        if ("teacher".equals(role) && !Objects.equals(ga.getTeacherId(), userId)) return null;
 
         User student = userRepo.findById(ga.getStudentId()).orElse(null);
         User teacher = userRepo.findById(ga.getTeacherId()).orElse(null);
@@ -162,13 +165,13 @@ public class GraduateWorkspaceService {
 
     public List<Map<String, Object>> studentWorkspaces(Long studentId) {
         return studentApproved(studentId).stream()
-            .map(ga -> workspace(ga.getId(), "student"))
+            .map(ga -> workspace(ga.getId(), "student", studentId))
             .filter(Objects::nonNull).collect(Collectors.toList());
     }
 
     public List<Map<String, Object>> teacherWorkspaces(Long teacherId) {
         return teacherApproved(teacherId).stream()
-            .map(ga -> workspace(ga.getId(), "teacher"))
+            .map(ga -> workspace(ga.getId(), "teacher", teacherId))
             .filter(Objects::nonNull).collect(Collectors.toList());
     }
 

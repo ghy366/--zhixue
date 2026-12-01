@@ -36,10 +36,12 @@ import type * as ThreeNS from 'three'
 
 type BotState =
   | 'idle' | 'listening' | 'thinking' | 'responding' | 'success'
+  // 全系统场景态：由 navBot store 驱动（贯穿导航/规划/警示/确认）
+  | 'planning' | 'warning' | 'confirm' | 'navigating'
   // 兼容旧值：Chat.vue 早期只传这四个
   | 'streaming' | 'error'
 
-/** 把旧状态名归一到五态 */
+/** 把旧状态名归一到已知态 */
 function normalizeState(v: BotState): string {
   if (v === 'streaming') return 'responding'
   return v
@@ -48,6 +50,13 @@ const props = withDefaults(defineProps<{ state?: BotState; compact?: boolean }>(
   state: 'idle',
   compact: false,
 })
+
+/**
+ * compact 常驻核心构图（右下角 92px 球体）：原版 GLB 缩放 0.78 / 相机 2.5，
+ * 脸在小球里糊成青点。统一放大 + 拉近，让自带的可爱脸（面罩/眼/微笑/天线）清晰可辨。
+ * 两处（初始加载、帧循环呼吸）共用同一常量，避免不同步。
+ */
+const COMPACT_VIEW = { scale: 1.06, camZ: 2.15, camY: 0.30, lookY: 0.24 }
 
 const wrap = ref<HTMLDivElement | null>(null)
 
@@ -87,6 +96,19 @@ const STATE_FX: Record<string, {
   responding: { orbit: 0.95, core: 1.45, glow: 1.30, eye: 1.05, breath: 0.85, scan: 0.18 },
   success:    { orbit: 0.55, core: 1.70, glow: 1.45, eye: 1.15, breath: 0.60, scan: 0.00 },
   error:      { orbit: 0.40, core: 1.00, glow: 1.00, eye: 0.85, breath: 0.90, scan: 0.00 },
+  // —— 全系统场景态 ——
+  navigating: { orbit: 0.72, core: 1.30, glow: 1.18, eye: 1.06, breath: 1.10, scan: 0.35 }, // 首页导航：舒展、目光巡览
+  planning:   { orbit: 1.05, core: 1.95, glow: 1.50, eye: 1.02, breath: 0.85, scan: 0.55 }, // 学分规划：核心最亮、轨道有序加速
+  warning:    { orbit: 1.35, core: 1.45, glow: 1.35, eye: 1.12, breath: 1.05, scan: 0.70 }, // 冲突检测：橙光脉冲、扫视警惕
+  confirm:    { orbit: 0.80, core: 1.80, glow: 1.55, eye: 1.14, breath: 0.70, scan: 0.00 }, // 完成选课：蓝色确认 + 扩散光环
+}
+
+/** 各场景的专属光效色（覆盖主题蓝，error 红闪优先级最高） */
+const SCENE_COLOR: Record<string, number> = {
+  planning: 0x7ee8d0,   // 规划：青绿（成长 / 规划感）
+  warning:  0xff9d3c,   // 冲突：橙（警示）
+  confirm:  0x49c8ff,   // 确认：蓝（与主题一致，靠点头+光环区分）
+  navigating: 0x5ad0ff, // 导航：亮青蓝
 }
 
 const THEME: Record<ThemeKey, BotThemeCfg> = {
@@ -151,11 +173,17 @@ let curState: BotState = 'idle'
 let errorFlash = 0
 let pulse = 0
 
+/** GLB 自带发光部件的场景色染色：GLB 加载后收集，程序化部件走 colMix */
+interface GlbTintItem { mat: any; base: T.Color | null; emi: T.Color | null }
+const glbTint: GlbTintItem[] = []
+let glbTintLevel = 0
+
 watch(() => props.state, (s) => {
   curState = s
   if (s === 'error') errorFlash = 1
-  else if (s === 'thinking' || s === 'streaming' || s === 'responding' || s === 'success' || s === 'listening') {
-    pulse = Math.max(pulse, s === 'success' ? 0.9 : 0.6)
+  else if (s === 'thinking' || s === 'streaming' || s === 'responding' || s === 'success' || s === 'listening'
+    || s === 'planning' || s === 'warning' || s === 'confirm' || s === 'navigating') {
+    pulse = Math.max(pulse, (s === 'success' || s === 'confirm') ? 0.9 : 0.6)
   }
   if (reduced) drawFn?.()
 }, { immediate: true })
@@ -654,7 +682,7 @@ async function init() {
       const center = box.getCenter(new T.Vector3())
       // 按高度缩放（模型含宽底座，用 max 维度会把整体压得太小）
       glbBaseSize = size.y || 1
-      const k = (isCompact ? 0.78 : 1.08) / glbBaseSize
+      const k = (isCompact ? COMPACT_VIEW.scale : 1.08) / glbBaseSize
       glbRoot.scale.setScalar(k)
       // 居中到原点；相机 lookAt 原点，底座/身体都在视野内
       glbBaseY = -center.y * k
@@ -664,14 +692,22 @@ async function init() {
       bot.add(glbRoot)
       rig.visible = false   // 隐藏程序化身体；底座/轨道仍在 bot 下照常显示
       // GLB 是完整带底座模型，重新定相机：看模型中心，距离随模式调整
-      camera.lookAt(0, 0.24, 0)
-      camera.position.set(0, 0.30, isCompact ? 2.5 : 3.2)
+      camera.lookAt(0, isCompact ? COMPACT_VIEW.lookY : 0.24, 0)
+      camera.position.set(0, isCompact ? COMPACT_VIEW.camY : 0.30, isCompact ? COMPACT_VIEW.camZ : 3.2)
       glbRoot.traverse((o: any) => {
         if (o.isMesh) {
           o.castShadow = true
           if (o.material?.emissive) glbEyes.push(o as ThreeNS.Mesh)
         }
       })
+      // 收集 GLB 自带发光材质用于场景色染色（眼睛/天线尖/胸口圆点/胸口光晕）
+      const tintSeen = new Set<any>()
+      const regTint = (m: any) => {
+        if (!m || tintSeen.has(m) || !m.color) return
+        tintSeen.add(m)
+        glbTint.push({ mat: m, base: m.color.clone?.() ?? null, emi: m.emissive?.clone?.() ?? null })
+      }
+      glbEyes.forEach(o => regTint((o as any).material))
 
       // ===== 参考图特征补全：微笑嘴 + 头顶天线 + 胸口发光圆点 =====
       // 模型自带双眼，这里只补它缺的三样；全部按模型自身尺寸比例定位。
@@ -729,6 +765,8 @@ async function init() {
       chestGlow.position.copy(chest.position); chestGlow.position.z += 0.002
       chestGlow.scale.setScalar(size.y * 0.34)
       glbRoot.add(chestGlow)
+      // 补充发光部件也纳入场景色染色
+      regTint(smile.material); regTint(tip.material); regTint(chest.material); regTint(chestGlow.material)
       drawFn?.()
     } catch (e) {
       // 模型缺失/加载失败：回退到程序化机器人
@@ -1242,7 +1280,6 @@ async function init() {
       composer.addPass(new RenderPass(scene, camera))
       const bloom = new UnrealBloomPass(
         new T.Vector2(el.clientWidth || 300, el.clientHeight || 300),
-        // 浅色页面泛光会糊掉白瓷壳，只留很弱的一层；深色页面才是发光主场
         themeKey === 'light' ? 0.16 : 0.20,
         0.35,  // radius
         1.05,  // threshold：超过 1.0 的 HDR 亮部才发光；白瓷壳(LDR)不参与，避免过曝洗白
@@ -1359,6 +1396,8 @@ async function init() {
   let successT = -1
   const colBlue = new T.Color(0x49c8ff)
   const colRed = new T.Color(0xff5a6e)
+  const colScene = new T.Color(0x49c8ff)  // 当前场景色，逐帧平滑逼近目标
+  const colTarget = new T.Color(0x49c8ff) // 目标场景色（由状态决定）
   const colMix = new T.Color()
   const coreGlowCol = new T.Color(0x9fe6ff)
 
@@ -1375,8 +1414,8 @@ async function init() {
     errorFlash = Math.max(0, errorFlash - dt * 1.4)
     const err = errorFlash
 
-    // SUCCESS 的一次性点头计时
-    if (st === 'success') {
+    // SUCCESS / CONFIRM 的一次性点头计时
+    if (st === 'success' || st === 'confirm') {
       if (successT < 0) successT = 0
       successT += dt
     } else {
@@ -1393,12 +1432,15 @@ async function init() {
     mouse.x += (mouse.tx - mouse.x) * 0.06
     mouse.y += (mouse.ty - mouse.y) * 0.06
     const scan = st === 'thinking' ? Math.sin(t * 2.2) * 0.16 * fx.scan : 0
-    // 点头：0.9s 正弦半波，抬起再落下
-    const nod = (st === 'success' && successT >= 0 && successT < 0.9)
+    // 点头：0.9s 正弦半波，抬起再落下（确认态同样点头）
+    const nod = ((st === 'success' || st === 'confirm') && successT >= 0 && successT < 0.9)
       ? -Math.sin((successT / 0.9) * Math.PI) * 0.17
       : 0
+    // 说话动态（不靠变色）：说话/分析/规划时头部轻轻点动
+    const talking = st === 'responding' || st === 'listening' || st === 'thinking' || st === 'planning'
+    const talkNod = talking ? Math.sin(t * 3.4) * 0.016 : 0
     headGroup.rotation.y += (mouse.x * 0.26 + scan - headGroup.rotation.y) * 0.07
-    headGroup.rotation.x += (-mouse.y * 0.11 + nod - headGroup.rotation.x) * (nod !== 0 ? 0.20 : 0.07)
+    headGroup.rotation.x += (-mouse.y * 0.11 + nod + talkNod - headGroup.rotation.x) * (nod !== 0 ? 0.20 : 0.07)
     // 头部自身还有一点极慢的偏摆，静止时也不"僵住"
     headGroup.rotation.z = Math.sin(t * 0.62) * 0.012 * fx.breath
     // 身体：跟一点点鼠标方向 + 极慢侧摆 + 重心左右转移（像站着呼吸的人）
@@ -1431,22 +1473,34 @@ async function init() {
     // thinking 微眯 + 眼神左右扫；listening 睁大；success 笑眼（压扁上扬）；responding 常规
     const expressionY = st === 'thinking' ? 0.68
       : st === 'listening' ? 1.14
-      : st === 'success' ? Math.min(1.08, 0.82 + Math.sin(t * 5) * 0.05)
+      : st === 'success' || st === 'confirm' ? Math.min(1.08, 0.82 + Math.sin(t * 5) * 0.05)
+      : st === 'warning' ? 1.10
       : st === 'responding' ? 0.94
       : 1.0
-    const expressionX = st === 'listening' ? 1.07 : st === 'success' ? 1.10 : 1.0
+    const expressionX = st === 'listening' || st === 'warning' ? 1.07 : (st === 'success' || st === 'confirm') ? 1.10 : 1.0
+    // 眨眼：说话时约 3.1s 一次，静止 3.9s 一次，每次闭合 0.16s，避免一直瞪着
+    const blinkCycle = talking ? 3.1 : 3.9
+    const bp = t % blinkCycle
+    const blink = bp < 0.16 ? Math.sin((bp / 0.16) * Math.PI) : 0
     // 眼睛：状态缩放 + 呼吸光晕
     eyes.forEach((e, i) => {
-      e.scale.y += (squint * fx.eye * expressionY - e.scale.y) * 0.4
+      e.scale.y += (squint * fx.eye * expressionY * (1 - blink * 0.88) - e.scale.y) * (blink > 0.01 ? 0.8 : 0.4)
       e.scale.x += (fx.eye * expressionX - e.scale.x) * 0.25
       // 笑眼时轻微上移，像弯起来的眼睛
-      e.position.y = 0.014 + (st === 'success' ? 0.006 : 0)
-      eyeGlows[i].scale.setScalar((0.19 + pulse * 0.05) * fx.eye * (st === 'listening' ? 1.2 : 1))
-      eyeGlowMats[i].opacity = (0.09 + pulse * 0.11) * fx.glow
+      e.position.y = 0.014 + (st === 'success' || st === 'confirm' ? 0.006 : 0)
+      eyeGlows[i].scale.setScalar((0.19 + pulse * 0.05) * fx.eye * (st === 'listening' ? 1.2 : 1) * (1 - blink * 0.75))
+      eyeGlowMats[i].opacity = (0.09 + pulse * 0.11) * fx.glow * (1 - blink * 0.85)
     })
 
-    // ---------- 颜色（错误红闪）----------
-    colMix.copy(colBlue).lerp(colRed, err)
+    // ---------- 颜色（场景色平滑过渡 + 错误红闪优先）----------
+    // 目标色：专属场景色 > 主题蓝；错误时再叠一层红闪
+    // 右下角常驻小机器人不随状态染色（避免说话/规划时整只变绿变橙），保持固定主题配色
+    const sceneHex = isCompact ? undefined : SCENE_COLOR[st]
+    colTarget.setHex(sceneHex ?? colBlue.getHex())
+    colTarget.lerp(colRed, err)
+    // 场景切换不硬切：0.12 的逼近系数约 0.3s 完成过渡（警告/确认切换更自然）
+    colScene.lerp(colTarget, Math.min(1, dt * 7))
+    colMix.copy(colScene)
     coreMat.color.copy(colMix).multiplyScalar(1.45)
     tipMat.color.copy(colMix).multiplyScalar(c.tip.hdr)
     coreGlowMat.color.copy(colMix)
@@ -1455,11 +1509,32 @@ async function init() {
     tipGlowMat.color.copy(colMix)
     eyeGlowMats.forEach(m => m.color.copy(colMix))
 
+    // GLB 自带发光部件染色：有专属场景色时向场景色偏移，否则还原模型原色。
+    // 用独立的平滑系数，避免状态切换时颜色跳变；系数 *0.82 保留一点原色层次。
+    const wantTint = sceneHex ? 1 : 0
+    glbTintLevel += (wantTint - glbTintLevel) * Math.min(1, dt * 6)
+    if (glbTint.length && glbTintLevel > 0.002) {
+      for (const it of glbTint) {
+        if (it.base) it.mat.color.copy(it.base).lerp(colScene, glbTintLevel * 0.82)
+        if (it.emi) it.mat.emissive.copy(it.emi).lerp(colScene, glbTintLevel * 0.82)
+      }
+    } else if (glbTint.length && glbTintLevel <= 0.002 && glbTintLevel > 0) {
+      glbTintLevel = 0
+      for (const it of glbTint) {
+        if (it.base) it.mat.color.copy(it.base)
+        if (it.emi) it.mat.emissive.copy(it.emi)
+      }
+    }
+
     // ---------- 能量核：每个状态一条专属节奏 ----------
     const beatRate = st === 'thinking' ? 7.5
       : st === 'responding' ? 4.2
       : st === 'listening' ? 3.0
       : st === 'success' ? 3.6
+      : st === 'planning' ? 5.2      // 规划：稳定的思考脉冲
+      : st === 'warning' ? 9.0       // 警示：急促脉冲
+      : st === 'confirm' ? 4.6       // 确认：明快脉冲
+      : st === 'navigating' ? 2.6    // 导航：舒缓
       : 2.0
     const beat = 0.7 + Math.sin(t * beatRate) * 0.22 + pulse * 0.30 + err * 0.30
     coreGlowMat.opacity = Math.min(0.42, beat * 0.30 * fx.glow)
@@ -1470,7 +1545,7 @@ async function init() {
     coreGlossMat.opacity = 0.22 + beat * 0.16
     core.scale.setScalar(0.94 + beat * 0.13)
     coreGlass.scale.setScalar(0.98 + beat * 0.045)
-    coreGlassMat.opacity = (0.16 + beat * 0.06) * (st === 'success' ? 1.25 : 1)
+    coreGlassMat.opacity = (0.16 + beat * 0.06) * (st === 'success' || st === 'confirm' ? 1.25 : 1)
     // 脉冲：每 1.6s 一圈，向外扩散并淡出；状态越忙扩散越快
     const pulseT = (t * (0.55 + fx.core * 0.28)) % 1
     corePulse.scale.setScalar(0.7 + pulseT * 0.85)
@@ -1533,7 +1608,7 @@ async function init() {
     if (glbRoot) {
       // 呼吸：纵向起伏更明显，带一点横向"吸气扩张"
       const breath = Math.sin(t * 1.35) * fx.breath
-      const baseScale = (isCompact ? 0.78 : 1.08) / glbBaseSize
+      const baseScale = (isCompact ? COMPACT_VIEW.scale : 1.08) / glbBaseSize
       glbRoot.scale.set(
         baseScale * (1 + breath * 0.008),
         baseScale * (1 + breath * 0.016),
@@ -1541,7 +1616,7 @@ async function init() {
       )
       // 悬浮：主浮动 + 状态叠加（聆听轻快上浮，思考下沉）
       const hoverBias = st === 'listening' ? 0.02 : st === 'thinking' ? -0.015 : 0
-      const successHop = (st === 'success' && successT >= 0 && successT < 0.9)
+      const successHop = ((st === 'success' || st === 'confirm') && successT >= 0 && successT < 0.9)
         ? Math.sin((successT / 0.9) * Math.PI) * 0.09 : 0
       glbRoot.position.y = glbBaseY + Math.sin(t * 1.35) * 0.022 * fx.breath + hoverBias + successHop
       // 左右重心摇摆：待机慢摆，思考时轻微晃头
@@ -1554,7 +1629,7 @@ async function init() {
       glbRoot.rotation.z += (sway + tiltZ + nod * 0.5 - glbRoot.rotation.z) * 0.12
       glbRoot.rotation.x += (tiltX + (-mouse.y * 0.05) - glbRoot.rotation.x) * 0.08
       // 发光部件随状态增亮：聆听/生成时更亮
-      const glowBoost = st === 'listening' || st === 'responding' || st === 'success' ? 1.35 : 1
+      const glowBoost = st === 'listening' || st === 'responding' || st === 'success' || st === 'confirm' ? 1.35 : 1
       for (const m of glbEyes) {
         const mat = m.material as any
         if (mat?.emissive && mat.emissiveIntensity != null) {
@@ -1565,7 +1640,7 @@ async function init() {
       }
       // 发光眼：眨眼（squint）+ 状态表情 + 注视微移
       if (glbEyeGroup) {
-        const exprY = st === 'thinking' ? 0.62 : st === 'listening' ? 1.15 : st === 'success' ? 0.78 : 1
+        const exprY = st === 'thinking' ? 0.62 : st === 'listening' ? 1.15 : (st === 'success' || st === 'confirm') ? 0.78 : 1
         glbEyeGroup.scale.y = squint * exprY
         glbEyeGroup.position.x = mouse.x * 0.006
         glbEyeGlows.forEach(sp => {

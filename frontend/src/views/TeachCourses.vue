@@ -65,8 +65,8 @@
         <div class="tc-meta"><span>📅 {{ c.time || t('时间待安排') }}</span></div>
 
         <div class="tc-foot">
-          <button class="btn btn-outline btn-sm" @click="$router.push({ path: '/student-list', query: { classId: c.id, courseId: c.courseId } })">{{ t('查看学生') }}</button>
-          <button class="btn btn-outline btn-sm" @click="$router.push({ path: '/grade-mgr', query: { classId: c.id, courseId: c.courseId } })">{{ t('成绩管理') }}</button>
+          <button class="btn btn-outline btn-sm" @click="narrate('teach.gotoStudents', { course: c.courseName }); $router.push({ path: '/student-list', query: { classId: c.id, courseId: c.courseId } })">{{ t('查看学生') }}</button>
+          <button class="btn btn-outline btn-sm" @click="narrate('teach.gotoGrade', { course: c.courseName }); $router.push({ path: '/grade-mgr', query: { classId: c.id, courseId: c.courseId } })">{{ t('成绩管理') }}</button>
         </div>
       </div>
     </div>
@@ -77,6 +77,7 @@
 import { ref, computed, onMounted } from 'vue'
 import http from '@/api'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { semesterTitle } from '@/utils/semester'
 const auth = useAuthStore()

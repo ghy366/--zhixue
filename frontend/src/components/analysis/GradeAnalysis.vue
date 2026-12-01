@@ -249,6 +249,7 @@ const histBins = computed(() => dist.value.map((b: any) => ({
   label: b.low + '-' + (b.low >= 90 ? 100 : b.low + 9),
   count: b.count || 0,
 })))
+const gMax = computed(() => histBins.value.reduce((m, b) => Math.max(m, b.count), 0))
 const histOption = computed(() => ({
   grid: { left: 40, right: 14, top: 24, bottom: 30 },
   tooltip: { trigger: 'axis', ...TOOLTIP },

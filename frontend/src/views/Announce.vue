@@ -44,6 +44,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 const svgIcon = (n: string) => `<svg class="icon"><use href="#i-${n}"/></svg>`
 const list = ref<any[]>([])
@@ -66,12 +67,12 @@ async function load() {
 }
 function openDialog(a: any) { Object.assign(form, a || { id: null, title: '', content: '', pinned: false }); dlg.value = true }
 async function save() {
-  try { if (form.id) await http.put(`/announcements/${form.id}`, form); else await http.post('/announcements', form); ElMessage.success(t('发布成功')); dlg.value = false; load() }
+  try { if (form.id) await http.put(`/announcements/${form.id}`, form, { silentBot: true }); else await http.post('/announcements', form, { silentBot: true }); ElMessage.success(t('发布成功')); dlg.value = false; load(); narrate('announce.save', { title: form.title }) }
   catch (e: any) { ElMessage.error(e?.message || t('发布失败')) }
 }
 async function del(a: any) {
   try { await ElMessageBox.confirm(t('确定删除「{n}」？', { n: a.title }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') }) } catch { return }
-  try { await http.delete(`/announcements/${a.id}`); ElMessage.success(t('已删除')); load() } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
+  try { await http.delete(`/announcements/${a.id}`, { silentBot: true }); ElMessage.success(t('已删除')); load(); narrate('announce.delete', { title: a.title }) } catch (e: any) { ElMessage.error(e?.message || t('删除失败')) }
 }
 onMounted(load)
 </script>

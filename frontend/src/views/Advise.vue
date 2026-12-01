@@ -168,6 +168,7 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
 import { useAuthStore } from '@/stores/auth'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 
 const auth = useAuthStore()
@@ -282,8 +283,9 @@ async function decideProposal(p: any, decision: string) {
     } catch { return }
   }
   try {
-    const r: any = await http.post('/advisor/teacher/proposals/decide/' + p.id, { decision, reply })
+    const r: any = await http.post('/advisor/teacher/proposals/decide/' + p.id, { decision, reply }, { silentBot: true })
     ElMessage.success(r?.message || (decision === 'approve' ? t('已通过') : t('已打回')))
+    narrate(decision === 'approve' ? 'advise.proposalApprove' : 'advise.proposalReject', { student: p.studentName, topic: p.title })
     await load()
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }
@@ -315,9 +317,16 @@ async function decide(s: any, decision: string) {
     )
   } catch { return }
   try {
-    await http.post('/advisor/teacher/decide', { id: s.id, decision })
+    await http.post('/advisor/teacher/decide', { id: s.id, decision }, { silentBot: true })
     ElMessage.success(decision === 'approve' ? t('已通过') : t('已拒绝'))
     await load()
+    if (decision === 'approve') {
+      const cap = stats.value.capacity ?? 0
+      const n = stats.value.approved ?? 0
+      narrate('advise.approve', { student: s.studentName, n, cap, left: Math.max(0, cap - n) })
+    } else {
+      narrate('advise.reject', { student: s.studentName })
+    }
   } catch (e: any) { ElMessage.error(e?.message || t('操作失败')) }
 }
 

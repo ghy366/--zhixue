@@ -268,6 +268,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '@/api'
+import { narrate } from '@/utils/botNarration'
 import { useCountUp } from '@/utils/useCountUp'
 import { t } from '@/i18n'
 import { semesterTitle, isZsbUser } from '@/utils/semester'
@@ -364,6 +365,14 @@ async function openDrawer(row: Grade) {
   if (row.retake && ['APPLIED', 'APPROVED'].includes(row.retake.status)) {
     loadClasses(row)
   }
+  // 已排考的补考：打开抽屉即播报时间地点，提醒别错过
+  if (row.makeup?.status === 'SCHEDULED' && row.makeup.examTime) {
+    narrate('grades.makeupScheduled', {
+      course: row.courseName,
+      time: String(row.makeup.examTime).replace('T', ' ').substring(0, 16),
+      location: row.makeup.location || t('地点待定'),
+    })
+  }
 }
 
 async function loadClasses(row: Grade) {
@@ -380,10 +389,19 @@ async function loadClasses(row: Grade) {
 async function registerMakeup(row: Grade) {
   if (!row.makeup) return
   try {
-    const r: any = await http.post(`/makeup/${row.makeup.id}/register`)
+    const r: any = await http.post(`/makeup/${row.makeup.id}/register`, {}, { silentBot: true })
     ElMessage.success(r?.message || t('补考报名成功'))
     await load()
     if (drawerOpen.value) await openDrawer(grades.value.find(g => g.courseId === row.courseId) || row)
+    // 安慰系旁白：首次给差距数据；多次补考换鼓励打法；缺考无分数走通用模板
+    const fresh = grades.value.find(g => g.courseId === row.courseId) || row
+    const score = row.totalScore
+    narrate('grades.makeupRegistered', {
+      course: row.courseName,
+      attempt: fresh.makeup?.attemptNo ?? row.makeup.attemptNo ?? 1,
+      score: score != null ? score : undefined,
+      gap: score != null && score < 60 ? Math.round((60 - score) * 10) / 10 : undefined,
+    })
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || e?.message || t('报名失败'))
   }
@@ -392,17 +410,24 @@ async function registerMakeup(row: Grade) {
 async function applyRetake(row: Grade) {
   if (!row.retake) return
   const fee = 200 * (Number((row as any).credit) || 0)
+  // 费用确认弹出时：先给一句「重修不是重来」的暖场，帮助冷静决策
+  narrate('grades.retakeConfirm', { credit: row.credit, fee })
   try {
     await ElMessageBox.confirm(
       t('《{name}》重修费 {fee} 元（200 元/学分 · 华厦教字〔2017〕8号）；缴费后原则上不退费，报名前请考虑清楚。确认报名？',
         { name: row.courseName, fee }),
       t('重修报名'), { type: 'warning', confirmButtonText: t('确认报名'), cancelButtonText: t('暂不报名') })
-  } catch { return }
+  } catch {
+    // 「暂不报名」也要有回应：轻量安抚，不催不逼
+    narrate('grades.retakePostpone')
+    return
+  }
   try {
-    const r: any = await http.post(`/retake/${row.retake.id}/apply`)
+    const r: any = await http.post(`/retake/${row.retake.id}/apply`, {}, { silentBot: true })
     ElMessage.success(r?.message || t('重修报名成功'))
     await load()
     if (drawerOpen.value) await openDrawer(grades.value.find(g => g.courseId === row.courseId) || row)
+    narrate('grades.retakeApplied', { course: row.courseName })
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || e?.message || t('报名失败'))
   }
@@ -412,10 +437,12 @@ async function chooseClass() {
   const row = drawerRow.value
   if (!row?.retake || !chosenClassId.value) return
   try {
-    const r: any = await http.post(`/retake/${row.retake.id}/choose-class`, { courseId: chosenClassId.value })
+    const r: any = await http.post(`/retake/${row.retake.id}/choose-class`, { courseId: chosenClassId.value }, { silentBot: true })
     ElMessage.success(r?.message || t('已加入跟班重修'))
     drawerOpen.value = false
     await load()
+    const fresh = grades.value.find(g => g.courseId === row.courseId)
+    narrate('grades.classChosen', { course: row.courseName, classNo: fresh?.retake?.teachingClassNo || '' })
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || e?.message || t('选班失败'))
   }

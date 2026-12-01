@@ -215,7 +215,7 @@
       </el-tab-pane>
 
       <el-tab-pane :label="t('候补')" name="waitlist">
-        <el-table :data="waitlist" v-loading="loading" style="width:100%">
+        <el-table :data="waitlists" v-loading="loading" style="width:100%">
           <el-table-column prop="courseName" :label="t('课程名')">
             <template #default="{ row }">
               <span>{{ row.courseName }}</span>
@@ -229,7 +229,9 @@
             <template #default="{ row }">{{ t('第 {n} 位', { n: row.position || '—' }) }}</template>
           </el-table-column>
           <el-table-column :label="t('状态')" width="120" align="center">
-            <el-tag :type="wlTagType(row.status)" size="small">{{ wlText(row.status) }}</el-tag>
+            <template #default="{ row }">
+              <el-tag :type="wlTagType(row.status)" size="small">{{ wlText(row.status) }}</el-tag>
+            </template>
           </el-table-column>
           <el-table-column :label="t('操作')" width="100" align="right">
             <template #default="{ row }">
@@ -300,6 +302,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/api'
 import { useCountUp } from '@/utils/useCountUp'
+import { narrate } from '@/utils/botNarration'
 import { t } from '@/i18n'
 import { semesterTitle, isZsbUser } from '@/utils/semester'
 
@@ -326,9 +329,11 @@ async function withdrawDropRequest(id?: number) {
       })
   } catch { return }
   try {
-    const r = await http.post('/drop-requests/withdraw', { id })
+    const req = dropRequests.value.find((r: any) => Number(r.id) === id)
+    const r = await http.post('/drop-requests/withdraw', { id }, { silentBot: true })
     ElMessage.success(r?.message || t('已撤回'))
     load()
+    narrate('enrollments.withdraw', { course: req?.courseName || '' })
   } catch (e: any) { ElMessage.error(e?.message || t('撤回失败')) }
 }
 const tab = ref('approved')
@@ -539,12 +544,14 @@ async function drop(id: number) {
       })
   } catch { return }
   try {
-    const r = await http.post('/enrollments/drop', { courseId: row.courseId })
+    const r = await http.post('/enrollments/drop', { courseId: row.courseId }, { silentBot: true })
     ElMessage.success(r?.message || t('已退选'))
     load()
+    narrate('enrollments.drop', { course: row.courseName })
   } catch (e: any) {
     const msg = e?.message || t('退课失败')
     if (msg.includes('请联系本课程的老师')) {
+      narrate('enrollments.dropRequest', { course: row.courseName })
       try {
         await ElMessageBox.alert(msg + t('（已提交退课申请，等待任课老师处理）'), t('退课需教师处理'), {
           type: 'warning', confirmButtonText: t('知道了')
@@ -559,10 +566,12 @@ async function batchDrop() {
     await ElMessageBox.confirm(t('确定批量退选 {n} 门？', { n: checkedApproved.value.length }), t('提示'), { type: 'warning', confirmButtonText: t('确定'), cancelButtonText: t('取消') })
   } catch { return }
   try {
-    const r = await http.post('/enrollments/drop-batch', { courseIds: checkedApproved.value })
+    const n = checkedApproved.value.length
+    const r = await http.post('/enrollments/drop-batch', { courseIds: checkedApproved.value }, { silentBot: true })
     ElMessage.success(r?.message || t('批量退选完成'))
     checkedApproved.value = []
     load()
+    narrate('enrollments.batchDrop', { n })
   } catch (e: any) {
     const msg = e?.message || t('批量退课失败')
     if (msg.includes('请联系本课程的老师') || msg.includes('轮次已结束')) {
@@ -590,9 +599,10 @@ async function cancel(id: number) {
       })
   } catch { return }
   try {
-    const r = await http.post('/enrollments/drop', { courseId: row.courseId })
+    const r = await http.post('/enrollments/drop', { courseId: row.courseId }, { silentBot: true })
     ElMessage.success(r?.message || (isSwap ? t('已取消换课') : t('已取消报名')))
     load()
+    narrate('enrollments.cancel', { course: row.courseName, points: row.points ?? 0 })
   } catch (e: any) {
     ElMessage.error(e?.message || t('取消失败'))
   }
@@ -604,9 +614,10 @@ async function cancelWait(row: Waitlist) {
     })
   } catch { return }
   try {
-    const r = await http.post('/waitlist/cancel', { courseId: row.courseId })
+    const r = await http.post('/waitlist/cancel', { courseId: row.courseId }, { silentBot: true })
     ElMessage.success(r?.message || t('已取消候补'))
     load()
+    narrate('enrollments.cancelWait', { course: row.courseName })
   } catch (e: any) {
     ElMessage.error(e?.message || t('取消候补失败'))
   }

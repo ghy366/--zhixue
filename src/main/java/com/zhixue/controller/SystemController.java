@@ -262,7 +262,8 @@ public class SystemController {
         if (v == null) return null;
         String s = v.toString().trim();
         if (s.isEmpty()) return null;
-        return LocalDateTime.parse(s.replace(' ', 'T'));
+        try { return LocalDateTime.parse(s.replace(' ', 'T')); }
+        catch (java.time.format.DateTimeParseException e) { return null; }
     }
 
     @PostMapping("/graduation-reqs")
