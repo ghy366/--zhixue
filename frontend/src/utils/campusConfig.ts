@@ -298,6 +298,39 @@ for (const b of CAMPUS_BUILDINGS) {
   for (const a of b.aka || []) ALT.set(norm(a), b.name)
 }
 
+/* ------------------------------------------------------------------
+ * 实景照片映射：楼栋 → 学校官网航拍/相册实景图（存于 public/photos/）
+ * exact=true 表示本楼实景，否则为同类建筑或校园航拍示意
+ * ------------------------------------------------------------------ */
+export interface CampusPhoto {
+  src: string
+  cap: string
+  exact: boolean
+}
+
+const PHOTO_EXACT: Record<string, [string, string]> = {
+  齐礼楼: ['qili.jpg', '齐礼楼 · 学校官网航拍'],
+  大器楼: ['daqi.jpg', '大器楼 · 学校官网航拍'],
+  钟楼: ['daqi.jpg', '钟楼与教学楼群 · 学校官网航拍'],
+  知新楼: ['zhixin.jpg', '知新楼 · 学校官网航拍'],
+  明志楼: ['mingzhi.jpg', '明志楼 · 学校官网相册'],
+  培训中心一期: ['gate.jpg', '校门与培训中心 · 学校官网航拍'],
+  培训中心二期: ['gate.jpg', '校门与培训中心 · 学校官网航拍'],
+}
+
+/** 楼名 → 实景图（未命中的教学类楼用教学群示意，其余用校园航拍） */
+export function photoOf(name: string): CampusPhoto {
+  if (PHOTO_EXACT[name]) {
+    const [file, cap] = PHOTO_EXACT[name]
+    return { src: '/photos/' + file, cap, exact: true }
+  }
+  const b = CAMPUS_BUILDINGS.find((x) => x.name === name)
+  if (b?.wallStyle === 'ribbon' || name === '大音楼' || name === '大象楼') {
+    return { src: '/photos/teaching.jpg', cap: '教学实验楼群 · 同类建筑实景', exact: false }
+  }
+  return { src: '/photos/campus.jpg', cap: '校园实景 · 学校官网航拍', exact: false }
+}
+
 /** 教室字符串 → 规范楼名（"信息楼-401" / "明志楼-401" → "明志楼"） */
 export function buildingOf(classroom: string | undefined): string {
   const raw = String(classroom || '').split('-')[0].trim()

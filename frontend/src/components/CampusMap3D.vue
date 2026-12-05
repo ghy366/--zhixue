@@ -27,6 +27,12 @@
         <b>📍 {{ selected }}</b>
         <button class="c3d-close" @click="select(null)">✕</button>
       </div>
+      <!-- 楼栋实景照片（点击看大图） -->
+      <div v-if="selectedPhoto" class="c3d-photo" :title="selectedPhoto.exact ? '本楼实景' : '校园实景'" @click="photoOpen = true">
+        <img :src="selectedPhoto.src" :alt="selected" />
+        <span class="c3d-photo-stamp">{{ selectedPhoto.exact ? '本楼实景' : '校园实景' }}</span>
+        <span class="c3d-photo-cap">{{ selectedPhoto.cap }}</span>
+      </div>
       <div class="c3d-detail-list">
         <div v-for="(c, i) in selectedCourses" :key="i" class="c3d-course">
           <b>{{ c.name }}</b>
@@ -44,6 +50,17 @@
         <button v-if="navTarget" @click="clearNav">清除</button>
       </div>
     </div>
+
+    <!-- 实景大图 lightbox -->
+    <teleport to="body">
+      <div v-if="photoOpen && selectedPhoto" class="c3d-lightbox" @click="photoOpen = false">
+        <div class="c3d-lightbox-inner" @click.stop>
+          <button class="c3d-lightbox-close" @click="photoOpen = false">✕</button>
+          <img :src="selectedPhoto.src" :alt="selected || ''" />
+          <div class="c3d-lightbox-cap">{{ selectedPhoto.cap }}</div>
+        </div>
+      </div>
+    </teleport>
   </div>
 </template>
 
@@ -54,7 +71,7 @@ import {
   CAMPUS_BADMINTON, CAMPUS_LINKS, CAMPUS_PLAZA, CAMPUS_ROADS, CAMPUS_TEACH_PLAZA, CAMPUS_TREES,
   CAMPUS_PALMS, CAMPUS_DORM_BLOCKS,
   GRID_H, GRID_UNIT, GRID_W, ORANGE,
-  bldHeight, groupByBuilding, type CampusBld,
+  bldHeight, groupByBuilding, photoOf, type CampusBld,
 } from '@/utils/campusConfig'
 
 /**
@@ -78,6 +95,9 @@ const todayDow = new Date().getDay() || 7
 const usage = computed(() => groupByBuilding(props.items, todayDow))
 const selected = ref<string | null>(null)
 const selectedCourses = computed(() => (selected.value ? usage.value[selected.value]?.courses || [] : []))
+/** 选中楼栋的实景照片 */
+const selectedPhoto = computed(() => (selected.value ? photoOf(selected.value) : null))
+const photoOpen = ref(false)
 
 /** 楼名标签数据（3D 位置由 render 时投影同步） */
 const labelList = computed(() =>
@@ -2068,6 +2088,16 @@ onBeforeUnmount(() => dispose?.())
 .c3d-detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .c3d-detail-head b { font-size: 13.5px; color: var(--text); }
 .c3d-close { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 13px; }
+.c3d-photo { position: relative; margin-bottom: 9px; border-radius: 8px; overflow: hidden; cursor: zoom-in; border: 1px solid var(--border); }
+.c3d-photo img { display: block; width: 100%; height: 118px; object-fit: cover; transition: .25s; }
+.c3d-photo:hover img { transform: scale(1.04); }
+.c3d-photo-stamp { position: absolute; top: 7px; right: 7px; padding: 2px 7px; border-radius: 999px; font-size: 10px; color: #fff; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
+.c3d-photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 9px 5px; font-size: 10.5px; color: #fff; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.68)); }
+.c3d-lightbox { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 40px; backdrop-filter: blur(6px); }
+.c3d-lightbox-inner { position: relative; max-width: min(860px, 90vw); max-height: 84vh; }
+.c3d-lightbox-inner img { display: block; max-width: 100%; max-height: 76vh; border-radius: 10px; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.c3d-lightbox-close { position: absolute; top: -34px; right: 0; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255,255,255,.14); color: #fff; font-size: 15px; cursor: pointer; }
+.c3d-lightbox-cap { margin-top: 10px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,.85); }
 .c3d-detail-list { display: flex; flex-direction: column; gap: 7px; max-height: 210px; overflow-y: auto; }
 .c3d-course { padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; }
 .c3d-course b { display: block; font-size: 12.5px; color: var(--text); }
