@@ -141,6 +141,8 @@ function setLabelRef(name: string, el: HTMLElement | null) {
 let dispose: (() => void) | null = null
 let setSelectedMaterial: ((name: string | null) => void) | null = null
 let paintSelection: () => void = () => {}
+/** 后处理 composer（SSAO 环境光遮蔽 + Bokeh 景深）；软渲染/初始化失败时为 null，回退普通渲染 */
+let composer: { render: () => void; setSize: (w: number, h: number) => void; dispose: () => void } | null = null
 
 onMounted(async () => {
   const wrapEl = wrap.value
@@ -174,6 +176,39 @@ onMounted(async () => {
     renderer.toneMapping = (THREE as any).NeutralToneMapping || THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.06
     wrapEl.appendChild(renderer.domElement)
+
+    /* ---------- 后处理：SSAO 环境光遮蔽 + Bokeh 景深（软渲染/失败时回退普通渲染） ---------- */
+    let composerObj: any = null
+    if (!lite && !props.intro) {
+      try {
+        const [{ EffectComposer }, { RenderPass }, { OutputPass }, { SSAOPass }, { BokehPass }] = await Promise.all([
+          import('three/addons/postprocessing/EffectComposer.js'),
+          import('three/addons/postprocessing/RenderPass.js'),
+          import('three/addons/postprocessing/OutputPass.js'),
+          import('three/addons/postprocessing/SSAOPass.js'),
+          import('three/addons/postprocessing/BokehPass.js'),
+        ])
+        const comp = new EffectComposer(renderer)
+        comp.setPixelRatio(lite ? 1 : Math.min(2, window.devicePixelRatio))
+        comp.addPass(new RenderPass(scene, camera))
+        // SSAO：给楼体根脚/转角补柔和阴影，增强立体感（核半径小、强度克制，避免糊）
+        const ssao = new SSAOPass(scene, camera, W(), H())
+        ssao.kernelRadius = 2.2
+        ssao.minDistance = 0.003
+        ssao.maxDistance = 0.08
+        comp.addPass(ssao)
+        // Bokeh 景深：轻微虚化远景，突出被点击/近景楼栋
+        const bokeh = new BokehPass(scene, camera, { focus: 18, aperture: 0.00018, maxblur: 0.004 })
+        comp.addPass(bokeh)
+        comp.addPass(new OutputPass())
+        composerObj = comp
+        composer = {
+          render: () => comp.render(),
+          setSize: (w, h) => { comp.setSize(w, h); ssao.setSize(w, h) },
+          dispose: () => { comp.dispose?.() },
+        }
+      } catch { composer = null }
+    }
 
     /* ---------- 环境光照（PBR 反射，让玻璃/屋顶有质感）---------- */
     try {
@@ -1675,7 +1710,7 @@ onMounted(async () => {
       }
       // 必须每帧重绘：只更新 Object3D 位置不会自动刷新画面。
       // intro 过场由 fly() 自行驱镜渲染，此处跳过避免抢占。
-      if (!props.intro) renderer.render(scene, camera)
+      if (!props.intro) draw()
       moverRaf = requestAnimationFrame(animateMovers)
     }
     moverRaf = requestAnimationFrame(animateMovers)
@@ -1683,8 +1718,13 @@ onMounted(async () => {
     let labelRaf = 0
     let loopRaf = 0
     let loopOn = false
+    /** 统一渲染出口：有后处理走 composer，否则普通渲染 */
+    function draw() {
+      if (composer) composer.render()
+      else renderer.render(scene, camera)
+    }
     function render() {
-      renderer.render(scene, camera)
+      draw()
       cancelAnimationFrame(labelRaf)
       labelRaf = requestAnimationFrame(syncLabels)
     }
@@ -1697,7 +1737,7 @@ onMounted(async () => {
         if (!loopOn) return
         const moved = controls.update()
         if (moved) {
-          renderer.render(scene, camera)
+          draw()
           syncLabels()
           loopRaf = requestAnimationFrame(tick)
         } else {
@@ -1753,7 +1793,7 @@ onMounted(async () => {
           mm.emissiveIntensity = inten
         }
       }
-      renderer.render(scene, camera)
+      draw()
     }
     setSelectedMaterial = paintSelection
     // 场景初始化完成时补一次绘制，覆盖初始化期间通过 focusBuilding 预设的选中
@@ -1767,6 +1807,7 @@ onMounted(async () => {
       camera.aspect = W() / H()
       camera.updateProjectionMatrix()
       renderer.setSize(W(), H())
+      composer?.setSize(W(), H())
       render()
     })
     ro.observe(wrapEl)
@@ -1956,7 +1997,7 @@ onMounted(async () => {
         camera.position.set(x, y, z)
         controls.target.set(tx, ty, tz)
         camera.lookAt(tx, ty, tz)
-        renderer.render(scene, camera)
+        draw()
         return camera.position.toArray().map((n) => +n.toFixed(1))
       },
       bounds: () => {
@@ -1983,6 +2024,8 @@ onMounted(async () => {
         else if (o.material) { o.material.map?.dispose?.(); o.material.dispose?.() }
       })
       sky.dispose()
+      composer?.dispose()
+      composer = null
       renderer.dispose()
       renderer.domElement.remove()
     }
