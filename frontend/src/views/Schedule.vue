@@ -177,7 +177,9 @@
           <button class="btn btn-ghost btn-sm" @click="showMap = !showMap">{{ showMap ? t('收起地图') : t('展开地图') }}</button>
         </div>
       </div>
-      <CampusMap3D v-if="showMap && mapMode === '3d'" ref="map3dRef" :items="items" />
+      <div v-if="showMap && mapMode === '3d'" class="campus-iframe-wrap">
+        <iframe ref="campus3dIframe" src="/campus3d/index.html" class="campus-iframe" title="3D 校园沙盘" @load="onCampus3dLoad" />
+      </div>
       <CampusMap v-else-if="showMap" ref="map2dRef" :items="items" />
     </div>
 
@@ -245,13 +247,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import http from '@/api'
 import { useNavBotStore } from '@/stores/navBot'
 import { narrate, narrateSoft } from '@/utils/botNarration'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import CampusMap from '@/components/CampusMap.vue'
-import CampusMap3D from '@/components/CampusMap3D.vue'
 import { buildingOf, CAMPUS_BUILDINGS } from '@/utils/campusConfig'
 import { t, getLocale } from '@/i18n'
 import { isGraduationProjectOpen } from '@/utils/graduationAccess'
@@ -260,6 +261,10 @@ const navBot = useNavBotStore()
 
 const showMap = ref(true)
 const mapMode = ref<'3d' | '2d'>('2d')
+// 切到 3D 模式：iframe 刚挂载，内部 message 监听与 ready 时序不确定，多次重试推课程数据
+watch(mapMode, (m) => {
+  if (m === '3d') scheduleCampus3dPush()
+})
 
 /* 毕业设计导师：与毕设工作台同源（/workspace/my 会触发「课程教师→毕设导师」同步） */
 const thesisAdvisorName = ref('')
@@ -278,12 +283,53 @@ async function loadThesisAdvisor() {
 const isThesisCourse = (c: any) => !!c && (c.name || '').startsWith('毕业设计')
 
 /* ===== 课表 × 地图联动：教室 → 楼栋定位 ===== */
-const map3dRef = ref<any>(null)
+const campus3dIframe = ref<HTMLIFrameElement | null>(null)
 const map2dRef = ref<any>(null)
+/** 3D 沙盘 iframe 是否已就绪（收到 campus3d-ready 消息后置 true） */
+const campus3dReady = ref(false)
 function buildingFromLocation(loc?: string): string | null {
   if (!loc) return null
   const name = buildingOf(String(loc))
   return CAMPUS_BUILDINGS.some(b => b.name === name) ? name : null
+}
+/** 把课表数据推给 3D 沙盘 iframe（带重试，覆盖 iframe 内部监听尚未挂载的时序） */
+function pushCoursesToCampus3d() {
+  const iframe = campus3dIframe.value
+  const win = iframe?.contentWindow
+  if (!win) return
+  // items 是 Vue 响应式 Proxy，需转成普通对象再做结构化克隆，否则 postMessage 传不过去
+  let plain: any[] = []
+  try { plain = JSON.parse(JSON.stringify(items.value || [])) } catch { plain = [] }
+  win.postMessage({ type: 'zhixue-courses', items: plain }, '*')
+}
+/** 指令 3D 沙盘定位到某栋楼 */
+function focusCampus3d(name: string) {
+  const win = campus3dIframe.value?.contentWindow
+  if (!win) return
+  win.postMessage({ type: 'zhixue-focus', name }, '*')
+}
+/** 接收 3D 沙盘就绪消息 → 推送课表数据 */
+function onCampus3dMessage(ev: MessageEvent) {
+  if (ev.data?.type === 'campus3d-ready') {
+    campus3dReady.value = true
+    pushCoursesToCampus3d()
+  }
+}
+/** iframe DOM 加载完成 → 延迟推一次（内部 message 监听此时通常已挂载） */
+function onCampus3dLoad() {
+  campus3dReady.value = true
+  pushCoursesToCampus3d()
+  // 若内部监听尚未就绪，重试一次
+  setTimeout(() => pushCoursesToCampus3d(), 600)
+}
+/** 切到 3D 模式后多次重试推送（iframe 内部 message 监听可能晚于 ready 就绪） */
+let campus3dPushTimer: ReturnType<typeof setTimeout> | null = null
+function scheduleCampus3dPush() {
+  if (campus3dPushTimer) clearTimeout(campus3dPushTimer)
+  const attempts = [300, 900, 1800]
+  attempts.forEach(ms => {
+    campus3dPushTimer = setTimeout(() => pushCoursesToCampus3d(), ms)
+  })
 }
 async function locateOnMap(loc?: string) {
   const b = buildingFromLocation(loc)
@@ -292,9 +338,11 @@ async function locateOnMap(loc?: string) {
   showMap.value = true
   mapMode.value = '3d'
   await nextTick()
-  // 等 three.js 场景完成初始化（动态 import + 建 mesh）
-  await new Promise(r => setTimeout(r, 500))
-  map3dRef.value?.focusBuilding(b)
+  // 等 iframe 加载并完成场景初始化
+  if (!campus3dReady.value) {
+    await new Promise(r => setTimeout(r, 1500))
+  }
+  focusCampus3d(b)
   narrate('schedule.located', { place: b })
   // 定位时始终把地图滚入视口：地图已展开但可能在视口外（页面较长），不滚动会导致飞行动画不可见
   document.querySelector('.campus-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -681,6 +729,7 @@ function exportIcs() {
 }
 
 onMounted(async () => {
+  window.addEventListener('message', onCampus3dMessage)
   // 0) 学期选项（供周次弹窗切换）
   await loadSemOptions()
 
@@ -701,6 +750,16 @@ onMounted(async () => {
   // 3) 我的课表（含待录取：冲突检测需要看到全部占用时段）
   await loadSchedule()
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('message', onCampus3dMessage)
+  if (campus3dPushTimer) { clearTimeout(campus3dPushTimer); campus3dPushTimer = null }
+})
+
+// 课表数据变化 → 推送最新的课程到 3D 沙盘
+watch(items, () => {
+  if (campus3dReady.value) pushCoursesToCampus3d()
+}, { deep: true })
 
 async function loadSchedule() {
   try {
@@ -977,6 +1036,8 @@ function parseSchedule(course: any): ScheduleItem[] {  const WEEK_MAP: Record<st
 .stats-page.liquid .conflict-section > .section-header,
 .stats-page.liquid .gen-section > .section-header,
 .stats-page.liquid .campus-section > .section-header { position: static !important; }
+.campus-iframe-wrap { position: relative; height: 560px; border-radius: 12px; overflow: hidden; background: #06080c; }
+.campus-iframe { width: 100%; height: 100%; border: none; display: block; }
 .conf-item { flex-wrap: wrap; }
 /* 解决动作：撤销待录取 / 退掉冲突选修 */
 .conf-act { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
