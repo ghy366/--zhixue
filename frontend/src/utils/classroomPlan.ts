@@ -63,11 +63,11 @@ export const BUILDING_SPECS: BuildingSpec[] = [
   { name: '大象楼', zone: '教学群', role: '公共教学楼',           floorsUsed: 3, perFloor: 3, cycle: ['多媒体教室', '普通教室', '多媒体教室'], large: '阶梯教室' },
   { name: '大音楼', zone: '教学群', role: '艺术与语言教学楼',     floorsUsed: 3, perFloor: 3, cycle: ['普通教室', '语音室', '多媒体教室'],     large: '阶梯教室' },
   { name: '大器楼', zone: '教学群', role: '工科实验楼',           floorsUsed: 3, perFloor: 3, cycle: ['计算机实验室', '实验室', '多媒体教室'], large: '阶梯教室' },
-  { name: '恒思楼', zone: '教学群', role: '理学实验楼',           floorsUsed: 3, perFloor: 2, cycle: ['实验室', '多媒体教室'] },
+  { name: '慎思楼', zone: '教学群', role: '理学实验楼',           floorsUsed: 3, perFloor: 2, cycle: ['实验室', '多媒体教室'] },
   { name: '大方楼', zone: '教学群', role: '文科教学楼',           floorsUsed: 3, perFloor: 2, cycle: ['普通教室', '多媒体教室'] },
   { name: '望星楼', zone: '教学群', role: '文科教学楼',           floorsUsed: 3, perFloor: 2, cycle: ['多媒体教室', '普通教室'],   large: '阶梯教室' },
   { name: '洪涛楼', zone: '教学群', role: '公共教学楼',           floorsUsed: 3, perFloor: 2, cycle: ['多媒体教室', '普通教室'] },
-  { name: '求实楼', zone: '教学群', role: '第一教学楼（原教1）',  floorsUsed: 3, perFloor: 3, cycle: ['多媒体教室', '普通教室', '多媒体教室'], large: '阶梯教室' },
+  { name: '求索楼', zone: '教学群', role: '第一教学楼（原教1）',  floorsUsed: 3, perFloor: 3, cycle: ['多媒体教室', '普通教室', '多媒体教室'], large: '阶梯教室' },
   { name: '知新楼', zone: '教学群', role: '第二教学楼',           floorsUsed: 3, perFloor: 2, cycle: ['计算机实验室', '普通教室'] },
   { name: '闻道楼', zone: '教学群', role: '外语楼 · 语音室',       floorsUsed: 3, perFloor: 3, cycle: ['语音室', '普通教室', '多媒体教室'],     large: '阶梯教室' },
   { name: '温故楼', zone: '教学群', role: '公共教学楼',           floorsUsed: 3, perFloor: 2, cycle: ['多媒体教室', '普通教室'] },
@@ -149,9 +149,9 @@ for (const b of CAMPUS_BUILDINGS) {
 }
 // 沙盘 aka 未覆盖、但历史数据里出现过的别名
 for (const [alias, canonical] of [
-  ['物理楼', '恒思楼'], ['理科楼', '恒思楼'], ['物理实验楼', '恒思楼'],
+  ['物理楼', '慎思楼'], ['理科楼', '慎思楼'], ['物理实验楼', '慎思楼'], ['恒思楼', '慎思楼'],
   ['信息楼', '明志楼'], ['计算机楼', '明志楼'],
-  ['教1', '求实楼'], ['教一', '求实楼'], ['求索楼', '求实楼'],
+  ['教1', '求索楼'], ['教一', '求索楼'], ['求实楼', '求索楼'],
   ['外语楼', '闻道楼'], ['培训中心二附', '培训中心二期'],
 ] as [string, string][]) ALIAS.set(norm(alias), canonical)
 
@@ -162,7 +162,7 @@ export function resolveBuilding(raw: string): string {
   const key = aliasKeys.find(k => norm(s).startsWith(k))
   if (key) return ALIAS.get(key)!
   const head = s.split(/[-－—\d]/)[0].trim()
-  return ALIAS.get(norm(head)) || head || '求实楼'
+  return ALIAS.get(norm(head)) || head || '求索楼'
 }
 
 /**

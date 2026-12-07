@@ -35,6 +35,9 @@ tmp_extract/
 # ===== ZCode 工具会话数据 =====
 .zcode/
 
+# ===== Trae 工具会话数据 =====
+.trae/
+
 # 本地压测会话产物
 *_token.txt
 *.log.e2e

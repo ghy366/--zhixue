@@ -160,13 +160,245 @@
 
   /* ---------- 提示条 ---------- */
   .hint{
-    left:50%;bottom:26px;transform:translateX(-50%);
+    left:50%;bottom:118px;transform:translateX(-50%);
     font-size:10.5px;letter-spacing:.14em;color:var(--ink3);
     padding:8px 16px;border-radius:99px;background:rgba(10,13,18,.5);
     border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(10px);
     pointer-events:none;white-space:nowrap;
   }
   .hint b{color:var(--ink2);font-weight:500;}
+
+  /* ---------- 数字孪生 · 常驻时间轴 ---------- */
+  .timebar{
+    left:50%;bottom:16px;transform:translateX(-50%);
+    width:min(520px,calc(100vw - 340px));
+    padding:10px 14px 9px;border-radius:12px;
+    background:rgba(12,16,22,.80);border:1px solid rgba(255,255,255,.11);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px rgba(0,0,0,.42);
+  }
+  .tb-top{display:flex;align-items:center;gap:10px;}
+  .tb-clock{
+    font-size:22px;font-weight:600;line-height:1;color:#f4ede2;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  }
+  .tb-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .tb-meta b{
+    font-size:10.5px;font-weight:500;color:#e9eaec;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tb-meta i{font-style:normal;font-size:9px;letter-spacing:.1em;color:var(--ink3);}
+  .tb-btn{
+    font-family:inherit;font-size:9.5px;letter-spacing:.1em;cursor:pointer;
+    padding:4px 9px;border-radius:6px;color:var(--ink2);white-space:nowrap;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    transition:.2s;
+  }
+  .tb-btn:hover{background:rgba(255,255,255,.13);color:#fff;}
+  .tb-btn.on{color:#0b0f14;background:#5fe0c0;border-color:#5fe0c0;}
+  .tb-heat{
+    position:relative;height:14px;margin:9px 0 0;border-radius:3px;
+    background:rgba(255,255,255,.03);overflow:hidden;
+  }
+  .tb-heat i{
+    position:absolute;bottom:0;border-radius:2px 2px 0 0;
+    background:linear-gradient(180deg,rgba(224,164,104,.9),rgba(224,164,104,.18));
+  }
+  .tb-heat i.z{background:rgba(255,255,255,.06);}
+  #tbSlider{
+    -webkit-appearance:none;appearance:none;display:block;
+    width:100%;height:3px;margin:4px 0 6px;border-radius:2px;cursor:pointer;
+    background:linear-gradient(90deg,rgba(90,120,150,.35),rgba(224,164,104,.85));
+    outline:none;
+  }
+  #tbSlider::-webkit-slider-thumb{
+    -webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+    background:#ffc166;border:2px solid rgba(10,14,20,.9);
+    box-shadow:0 0 0 3px rgba(224,164,104,.18);
+  }
+  #tbSlider::-moz-range-thumb{
+    width:10px;height:10px;border-radius:50%;background:#ffc166;
+    border:2px solid rgba(10,14,20,.9);
+  }
+  .tb-foot{
+    display:flex;justify-content:space-between;gap:8px;
+    font-size:9px;color:var(--ink3);letter-spacing:.04em;
+  }
+
+  /* ---------- 学生端：我的校园行程面板 ---------- */
+  .stu{
+    position:absolute;left:28px;top:96px;width:288px;z-index:6;
+    background:rgba(12,16,22,.84);border:1px solid rgba(255,255,255,.11);
+    border-radius:14px;padding:14px 15px 12px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px rgba(0,0,0,.42);display:none;
+  }
+  body.student-view .stu{display:block;}
+  .stu .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+  .stu .sh span{font-size:10px;letter-spacing:.18em;color:var(--amber);}
+  .stu .sh b{font-size:9px;color:var(--ink3);font-weight:400;letter-spacing:.06em;}
+  .stu .next{
+    padding:9px 10px;border-radius:9px;margin-bottom:11px;
+    background:linear-gradient(135deg,rgba(224,164,104,.16),rgba(224,164,104,.05));
+    border:1px solid rgba(224,164,104,.28);cursor:pointer;transition:.2s;
+  }
+  .stu .next:hover{background:rgba(224,164,104,.24);}
+  .stu .next .lb{font-size:9px;letter-spacing:.14em;color:var(--amber2);margin-bottom:4px;}
+  .stu .next .nm{font-size:12.5px;color:#fff;font-weight:500;line-height:1.35;}
+  .stu .next .mt{font-size:9.5px;color:var(--ink2);margin-top:4px;line-height:1.5;}
+  .stu .next .cd{font-size:10px;color:#8fe3c8;margin-top:5px;}
+  .stu .days{display:flex;gap:4px;margin-bottom:9px;}
+  .stu .days button{
+    flex:1;font-family:inherit;font-size:9px;padding:4px 0;border-radius:6px;cursor:pointer;
+    color:var(--ink3);background:rgba(255,255,255,.04);border:1px solid transparent;
+  }
+  .stu .days button.on{color:#1b1207;background:var(--amber2);font-weight:600;}
+  .stu .list{max-height:min(300px,40vh);overflow-y:auto;margin:0 -3px;padding:0 3px;}
+  .stu .it{
+    display:flex;align-items:flex-start;gap:8px;padding:6px 7px;border-radius:8px;
+    cursor:pointer;transition:.15s;border:1px solid transparent;
+  }
+  .stu .it:hover{background:rgba(255,255,255,.06);}
+  .stu .it.now{background:rgba(95,224,192,.16);border-color:rgba(95,224,192,.42);}
+  .stu .it.now .bd b{color:#8fe3c8;}
+  .stu .it.now .tm{color:#5fe0c0;font-weight:600;}
+  .stu .it.past{opacity:.45;}
+  .stu .it .tm{
+    font-size:9px;color:#8fe3c8;min-width:37px;flex:0 0 auto;
+    font-variant-numeric:tabular-nums;padding-top:1px;
+  }
+  .stu .it .bd{flex:1;min-width:0;}
+  .stu .it .bd b{display:block;font-size:10.5px;color:var(--ink);font-weight:500;line-height:1.35;}
+  .stu .it .bd span{display:block;font-size:9px;color:var(--ink3);margin-top:2px;line-height:1.35;}
+  .stu .empty{font-size:10px;color:var(--ink3);padding:10px 4px;text-align:center;}
+  .stu .quick{
+    display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:10px;
+    border-top:1px solid var(--line);
+  }
+  .stu .quick button{
+    font-family:inherit;font-size:9px;padding:4px 8px;border-radius:6px;cursor:pointer;
+    color:var(--ink2);background:rgba(255,255,255,.05);border:1px solid var(--line);
+  }
+  .stu .quick button:hover{color:#fff;background:rgba(255,255,255,.11);}
+
+  .stu .fold{
+    width:20px;height:20px;border-radius:6px;cursor:pointer;flex:0 0 auto;
+    display:grid;place-items:center;font-family:inherit;font-size:13px;line-height:1;
+    color:var(--ink3);background:rgba(255,255,255,.05);border:1px solid var(--line);
+    transition:.18s;
+  }
+  .stu .fold:hover{color:#fff;background:rgba(255,255,255,.12);}
+  /* 收起后残留的小胶囊 */
+  .stu-chip{
+    position:absolute;left:28px;top:96px;z-index:6;display:none;
+    align-items:center;gap:7px;padding:7px 12px;border-radius:99px;cursor:pointer;
+    font-family:inherit;font-size:10.5px;letter-spacing:.06em;color:var(--amber2);
+    background:rgba(12,16,22,.82);border:1px solid rgba(224,164,104,.32);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 12px 30px rgba(0,0,0,.4);transition:.18s;
+  }
+  .stu-chip:hover{background:rgba(224,164,104,.18);color:#fff;}
+  .stu-chip i{font-style:normal;font-size:8px;opacity:.75;}
+  body.student-view.stu-folded .stu{display:none!important;}
+  body.student-view.stu-folded .stu-chip{display:flex;}
+
+  .stu .route{
+    display:none;align-items:center;gap:7px;margin-top:9px;padding-top:9px;
+    border-top:1px solid var(--line);font-size:9.5px;color:var(--ink2);
+  }
+  .stu .route.show{display:flex;}
+  .stu .route .path{flex:1;min-width:0;line-height:1.4;}
+  .stu .route .path b{color:#5fe0c0;font-weight:500;}
+  .stu .route button{
+    flex:0 0 auto;font-family:inherit;font-size:9px;padding:3px 7px;border-radius:6px;
+    cursor:pointer;color:var(--ink3);background:rgba(255,255,255,.05);
+    border:1px solid var(--line);
+  }
+  .stu .route button:hover{color:#fff;background:rgba(255,255,255,.12);}
+
+  /* ---------- 学生端：隐藏管理向面板，只保留沙盘与时间轴 ---------- */
+  body.student-view .heatctl,
+  body.student-view .index,
+  body.student-view .legend,
+  body.student-view #btnHeat,
+  body.student-view #btnScreen{display:none!important;}
+
+  /* ---------- 数字孪生 · 热力控制 ---------- */
+  .heatctl{left:28px;top:168px;width:246px;padding:14px 16px 13px;display:none;}
+  body.heat .heatctl{display:block;}
+  body.heat .index{display:none!important;}
+  .heatctl .ht{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+  .heatctl .ht span{font-size:10px;letter-spacing:.18em;color:var(--amber);}
+  .heatctl .ht b{font-size:9px;color:var(--ink3);font-weight:400;letter-spacing:.06em;}
+  .heatctl .row{display:flex;gap:7px;margin-bottom:8px;}
+  .heatctl .row .lb{font-size:9.5px;color:var(--ink3);width:24px;flex:0 0 auto;padding-top:6px;letter-spacing:.08em;}
+  .heatctl .seg{display:flex;gap:4px;flex:1;}
+  .heatctl .seg button{
+    flex:1;height:25px;border-radius:6px;cursor:pointer;font-family:inherit;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);
+    color:var(--ink2);font-size:10.5px;transition:.18s;white-space:nowrap;
+  }
+  .heatctl .seg button:hover{background:rgba(255,255,255,.1);color:#fff;}
+  .heatctl .seg button.on{background:linear-gradient(180deg,var(--amber2),var(--amber));border-color:transparent;color:#1b1207;font-weight:600;}
+  .heatctl .legend{display:flex;align-items:center;gap:6px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);}
+  .heatctl .legend em{font-style:normal;font-size:9px;color:var(--ink3);white-space:nowrap;}
+  .heatctl .legend .g{height:7px;flex:1;border-radius:99px;background:linear-gradient(90deg,#22c55e,#eab308,#f97316,#ef4444);}
+  .heatctl .live{display:flex;align-items:center;gap:6px;margin-bottom:9px;}
+  .heatctl .live-badge{font-size:9px;letter-spacing:.12em;padding:2px 7px;border-radius:99px;background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.32);flex:0 0 auto;}
+  .heatctl .live-badge.manual{background:rgba(251,191,36,.13);color:var(--amber);border-color:rgba(251,191,36,.3);}
+  .heatctl .live-label{flex:1;font-size:9.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .heatctl #heatNowBtn{flex:0 0 auto;height:21px;padding:0 8px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--ink2);font-size:9px;cursor:pointer;font-family:inherit;display:none;}
+  .heatctl #heatNowBtn.show{display:block;}
+
+  /* ---------- 数字孪生 · 大屏数据面板 ---------- */
+  .dash{display:none;}
+  body.big .dash{display:block;}
+  body.big .brand,body.big .index,body.big .heatctl,body.big .legend,body.big .hint,body.big .nav,body.big .tools{display:none!important;}
+  body.big #card{left:50%;right:auto;top:auto;bottom:26px;transform:translate(-50%,20px) scale(.97);width:340px;}
+  body.big #card.show{transform:translate(-50%,0) scale(1);}
+  /* 大屏返回键：大屏模式下工具栏/导航全部隐藏，必须保留一个显式出口 */
+  .bigback{
+    display:none;left:50%;top:18px;transform:translateX(-50%);z-index:25;
+    pointer-events:auto;cursor:pointer;height:38px;padding:0 20px;border-radius:10px;
+    background:linear-gradient(180deg,rgba(236,178,112,.96),rgba(196,124,66,.96));
+    border:1px solid rgba(255,226,184,.55);color:#241505;
+    font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.1em;
+    box-shadow:0 8px 26px rgba(0,0,0,.42);transition:.18s;
+  }
+  .bigback:hover{filter:brightness(1.12);transform:translateX(-50%) translateY(-1px);}
+  body.big .bigback{display:flex;align-items:center;gap:8px;}
+  .dashleft{left:26px;top:26px;width:304px;padding:17px 18px;}
+  .dashright{right:26px;top:26px;width:304px;padding:17px 18px;}
+  .dash h3{margin:0 0 3px;font-size:15px;font-weight:600;letter-spacing:.05em;color:#fff;}
+  .dash .sub{font-size:9px;letter-spacing:.16em;color:var(--ink3);margin-bottom:13px;}
+  .dash .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+  .dash .kpi{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:rgba(255,255,255,.035);}
+  .dash .kpi b{display:block;font-size:19px;font-weight:600;color:var(--amber2);line-height:1.15;}
+  .dash .kpi i{font-style:normal;font-size:9px;color:var(--ink3);letter-spacing:.1em;margin-top:4px;display:block;}
+  .dash .rk{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 300px);overflow-y:auto;scrollbar-width:thin;}
+  .dash .rk .r{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--ink2);}
+  .dash .rk .r .no{width:14px;color:var(--ink3);font-size:9px;flex:0 0 auto;}
+  .dash .rk .r .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dash .rk .r .bar{width:50px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;flex:0 0 auto;}
+  .dash .rk .r .bar i{display:block;height:100%;border-radius:99px;}
+  .dash .rk .r .pc{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#fff;flex:0 0 auto;}
+  .dash .empty{font-size:10.5px;color:var(--ink3);padding:10px 0;}
+
+  /* ---------- 详情卡 · 热力占用 ---------- */
+  #card .heatbox{margin:0 0 13px;display:none;border:1px solid rgba(224,164,104,.22);border-radius:9px;padding:10px 11px;background:rgba(224,164,104,.06);}
+  #card .heatbox.show{display:block;}
+  #card .heatbox .hh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  #card .heatbox .hh b{font-size:10px;letter-spacing:.12em;color:var(--amber);font-weight:500;}
+  #card .heatbox .hh em{font-style:normal;font-size:17px;font-weight:600;color:#fff;}
+  #card .heatbox .hm{font-size:10px;color:var(--ink2);line-height:1.7;}
+  #card .heatbox .hm.next{margin-top:3px;color:var(--ink3);border-top:1px solid rgba(255,255,255,.08);padding-top:4px;}
+  #card .heatbox .hm span{color:var(--amber2);}
+  #card .heatbox .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:7px 0;}
+  #card .heatbox .bar i{display:block;height:100%;border-radius:99px;}
+
+  /* 热力模式下楼名占用率角标 */
+  .lbl .hc{display:none;margin-left:6px;padding:1px 5px;border-radius:99px;font-size:9px;font-weight:600;color:#fff;}
+  body.heat .lbl .hc{display:inline-block;}
 
   /* ---------- 标签 ---------- */
   #labels{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;}
@@ -274,6 +506,13 @@
   #card .courses .item b{display:block;font-size:12px;color:var(--ink);font-weight:600;margin-bottom:2px;}
   #card .courses .item span{font-size:10px;color:var(--ink2);letter-spacing:.02em;}
   #card .courses .empty{font-size:10.5px;color:var(--ink3);}
+  #card .courses .ch.sub{margin-top:10px;}
+  #card .courses .live-list{max-height:112px;}
+  #card .courses .room-list{max-height:126px;display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+  #card .courses .ritem{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:6px;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.16);}
+  #card .courses .ritem b{font-size:10.5px;color:var(--ink);font-weight:600;white-space:nowrap;}
+  #card .courses .ritem span{font-size:9px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #card .courses .note{font-size:9px;color:var(--amber);margin-top:7px;line-height:1.6;}
   #card .close{
     position:absolute;top:12px;right:13px;width:22px;height:22px;border-radius:7px;
     display:grid;place-items:center;cursor:pointer;color:var(--ink3);font-size:15px;line-height:1;
@@ -315,11 +554,67 @@
     #card{left:14px;right:14px;width:auto;top:auto;bottom:120px;transform:translateY(20px) scale(.97);}
     #card.show{transform:translateY(0) scale(1);}
   }
+  /* ---------- 第一人称室内漫游 ---------- */
+  #indoorRoot{position:fixed;inset:0;z-index:8;display:none;pointer-events:none;font-family:var(--sans,inherit);}
+  body.indoors #indoorRoot{display:block;}
+  body.indoors .brand, body.indoors .tools, body.indoors .index, body.indoors .heatctl,
+  body.indoors .dash, body.indoors .legend, body.indoors .nav, body.indoors .hint,
+  body.indoors #card, body.indoors #labels, body.indoors #tip, body.indoors .bigback,
+  body.indoors .compass, body.indoors .scale{display:none!important;}
+  body.indoors #scene{cursor:none;touch-action:none;}
+  body.indoors .vignette{opacity:.55;}
+  .ih-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(180deg,rgba(8,10,14,.88),rgba(8,10,14,0));pointer-events:none;}
+  .ih-back{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--ink);font-size:11px;cursor:pointer;font-family:inherit;}
+  .ih-back:hover{background:rgba(255,255,255,.12);}
+  .ih-title{font-size:13px;letter-spacing:.08em;color:var(--ink);}
+  .ih-title b{color:var(--amber);font-weight:600;}
+  .ih-sub{font-size:10px;color:var(--ink3);}
+  .ih-paused{margin-left:auto;font-size:10px;color:var(--amber);opacity:0;transition:.2s;letter-spacing:.06em;}
+  body.ih-unlocked .ih-paused{opacity:1;}
+  .ih-rooms{position:absolute;left:16px;top:56px;width:212px;max-height:calc(100vh - 126px);overflow:auto;padding:9px 11px;border-radius:12px;background:rgba(10,13,18,.74);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);pointer-events:none;}
+  body.ih-unlocked .ih-rooms{pointer-events:auto;}
+  .ih-rooms h4{margin:0 0 7px;font-size:9px;letter-spacing:.18em;color:var(--amber);font-weight:500;}
+  .ih-room{display:flex;align-items:baseline;gap:7px;padding:5px 7px;margin-bottom:4px;border-radius:7px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);cursor:pointer;transition:.15s;}
+  .ih-room:hover{background:rgba(255,255,255,.09);}
+  .ih-room b{font-size:11px;color:var(--ink);font-weight:600;flex:0 0 auto;}
+  .ih-room span{font-size:9px;color:var(--ink3);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ih-room em{font-style:normal;font-size:9px;white-space:nowrap;flex:0 0 auto;}
+  .ih-room em.busy{color:#fbbf24;}
+  .ih-room em.free{color:#4ade80;}
+  .ih-room em.off{color:var(--ink3);}
+  .ih-floors{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;max-height:72vh;overflow:auto;pointer-events:none;}
+  body.ih-unlocked .ih-floors{pointer-events:auto;}
+  .ih-floor{width:38px;height:27px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--ink2);font-size:10px;cursor:pointer;font-family:inherit;}
+  .ih-floor:hover{background:rgba(255,255,255,.12);}
+  .ih-floor.on{background:linear-gradient(180deg,var(--amber2),var(--amber));border-color:transparent;color:#1b1207;font-weight:600;}
+  .ih-cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.35);}
+  .ih-aim{position:absolute;left:50%;top:calc(50% + 20px);transform:translateX(-50%);font-size:10.5px;color:#fff;background:rgba(8,10,14,.6);padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.12);opacity:0;transition:.15s;white-space:nowrap;}
+  .ih-aim.show{opacity:1;}
+  .ih-room-info{position:absolute;left:50%;top:52px;transform:translateX(-50%);padding:7px 14px;border-radius:99px;background:rgba(10,13,18,.8);border:1px solid rgba(251,191,36,.28);font-size:11px;color:var(--ink2);display:none;white-space:nowrap;}
+  .ih-room-info.show{display:block;}
+  .ih-room-info b{color:var(--amber);font-weight:600;}
+  .ih-hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font-size:10px;color:var(--ink3);letter-spacing:.04em;padding:6px 13px;border-radius:99px;background:rgba(10,13,18,.55);border:1px solid rgba(255,255,255,.06);white-space:nowrap;}
+  .ih-hint b{color:var(--ink2);font-weight:500;}
+  .ih-resume{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:5px 12px;border-radius:99px;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.3);color:var(--amber);font-size:10px;display:none;white-space:nowrap;}
+  body.ih-unlocked .ih-resume{display:block;}
+  .ih-mobile{position:absolute;left:0;right:0;bottom:22px;display:none;justify-content:space-between;padding:0 22px;pointer-events:none;}
+  body.ih-touch .ih-mobile{display:flex;}
+  .ih-mbtn{pointer-events:auto;width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(10,13,18,.62);color:#fff;font-size:16px;font-family:inherit;backdrop-filter:blur(10px);}
+  .ih-mbtn:active{background:rgba(251,191,36,.3);}
+  .ih-mgroup{display:flex;gap:10px;}
+  .ih-fade{position:absolute;inset:0;background:#05070a;opacity:0;transition:opacity .16s;pointer-events:none;}
+  .ih-fade.on{opacity:1;}
+  .enter-wrap{margin:0 0 13px;}
+  .enter-btn{width:100%;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--amber2),var(--amber));color:#1b1207;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:.15s;}
+  .enter-btn:hover{filter:brightness(1.07);}
+  .enter-btn:disabled{opacity:.42;cursor:not-allowed;filter:none;}
+  .enter-note{font-size:9.5px;color:var(--ink3);margin-top:6px;text-align:center;letter-spacing:.03em;}
+
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div class="vignette"></div>
+<div class="vignette" id="vignette"></div>
 <div class="grain"></div>
 <div id="labels"></div>
 
@@ -336,7 +631,63 @@
   <div class="btn on" id="btnLbl"><span class="dot"></span>标注</div>
   <div class="btn" id="btnTop">俯视</div>
   <div class="btn" id="btnReset">复位</div>
+  <div class="btn" id="btnHeat"><span class="dot"></span>热力</div>
+  <div class="btn" id="btnScreen"><span class="dot"></span>大屏</div>
   <div class="btn" id="btnShot">存图</div>
+</div>
+
+<!-- 大屏模式返回键（大屏下唯一显式出口） -->
+<div class="hud bigback" id="bigBack">← 返回沙盘</div>
+
+<!-- 数字孪生 · 时段/热力控制面板 -->
+<div class="hud panel heatctl" id="heatCtl">
+  <div class="ht"><span>数字孪生 · 教室占用</span><b id="heatMeta">未接入数据</b></div>
+  <div class="live">
+    <span class="live-badge" id="heatLiveTxt">实时</span>
+    <span class="live-label" id="heatLiveLabel">—</span>
+    <button type="button" id="heatNowBtn">回到当前</button>
+  </div>
+  <div class="row"><div class="lb">星期</div><div class="seg" id="heatDays"></div></div>
+  <div class="row"><div class="lb">节次</div><div class="seg" id="heatPers"></div></div>
+  <div class="legend"><em>空闲</em><div class="g"></div><em>满员</em></div>
+</div>
+
+<!-- 数字孪生 · 常驻时间轴 -->
+<div class="hud timebar" id="timeBar">
+  <div class="tb-top">
+    <span class="tb-clock" id="tbClock">--:--</span>
+    <span class="tb-meta">
+      <b id="tbLabel">—</b>
+      <i id="tbDate">—</i>
+    </span>
+    <button type="button" class="tb-btn on" id="tbLive">实时</button>
+  </div>
+  <div class="tb-heat" id="tbHeat"></div>
+  <input type="range" id="tbSlider" min="0" max="1439" step="1" value="0" aria-label="全天时间轴" />
+  <div class="tb-foot">
+    <span>拖动时间轴回放全天 · 楼栋按当前时段占用着色</span>
+    <span id="tbOcc">—</span>
+  </div>
+</div>
+
+<!-- 数字孪生 · 大屏模式数据面板 -->
+<div class="hud panel dash dashleft" id="dashLeft">
+  <h3>全校选课运行态势</h3>
+  <div class="sub" id="dashClock">CAMPUS DIGITAL TWIN · LIVE</div>
+  <div class="kpis">
+    <div class="kpi"><b id="dkCourses">—</b><i>开课门次</i></div>
+    <div class="kpi"><b id="dkStudents">—</b><i>选课人次</i></div>
+    <div class="kpi"><b id="dkSeats">—</b><i>座位容量</i></div>
+    <div class="kpi"><b id="dkRate">—</b><i>平均占用率</i></div>
+  </div>
+  <div class="sub">楼栋占用排行 · <span id="dashSlot">周一 1-2 节</span></div>
+  <div class="rk" id="dashRank"></div>
+  <div class="sub" id="dashNext" style="margin-top:9px">—</div>
+</div>
+<div class="hud panel dash dashright" id="dashRight">
+  <h3>课程热力明细</h3>
+  <div class="sub">当前时段 · 按占用率排序</div>
+  <div class="rk" id="dashCourses"></div>
 </div>
 
 <div class="hud panel index" id="index">
@@ -368,6 +719,36 @@
   </div>
 </div>
 
+<!-- 学生端：我的校园行程 -->
+<div class="hud stu" id="stuPanel">
+  <div class="sh">
+    <span>我的校园 · 今日行程</span>
+    <b id="stuMeta">—</b>
+    <button type="button" class="fold" id="stuFold" title="收起面板">‹</button>
+  </div>
+  <div class="next" id="stuNext">
+    <div class="lb">下一节</div>
+    <div class="nm" id="stuNextName">—</div>
+    <div class="mt" id="stuNextMeta">—</div>
+    <div class="cd" id="stuNextCd">—</div>
+  </div>
+  <div class="days" id="stuDays"></div>
+  <div class="list" id="stuList"></div>
+  <div class="route" id="stuRoute">
+    <div class="path" id="stuRoutePath">—</div>
+    <button type="button" id="stuRouteClear">清除</button>
+  </div>
+  <div class="quick" id="stuQuick">
+    <button data-b="俊秀图书馆">图书馆</button>
+    <button data-b="LOHAS餐厅">食堂</button>
+    <button data-b="体育馆">体育馆</button>
+    <button data-b="公寓1栋">公寓区</button>
+    <button data-b="校门">校门</button>
+  </div>
+</div>
+
+<button type="button" class="stu-chip" id="stuChip">我的行程 <i>›</i></button>
+
 <div class="hud hint"><b>左键</b> 旋转 &nbsp;·&nbsp; <b>滚轮</b> 缩放 &nbsp;·&nbsp; <b>右键</b> 平移 &nbsp;·&nbsp; <b>点击楼栋</b> 查看</div>
 
 <div id="tip"><div class="box"><div class="nm"></div><div class="mt"></div></div></div>
@@ -388,8 +769,42 @@
     <div><b id="cArea">—</b><i>占地面积</i></div>
     <div><b id="cType">行政</b><i>类别</i></div>
   </div>
+  <div class="heatbox" id="cHeat">
+    <div class="hh"><b>本时段占用</b><em id="chRate">—</em></div>
+    <div class="bar"><i id="chBar"></i></div>
+    <div class="hm" id="chMeta">—</div>
+    <div class="hm next" id="chNext">—</div>
+  </div>
   <div class="courses" id="cCourses"></div>
+  <div class="enter-wrap">
+    <button type="button" class="enter-btn" id="cEnter">进入楼内 · 第一人称漫游</button>
+    <div class="enter-note" id="cEnterNote">WASD 移动 · 鼠标转向 · E 进入教室</div>
+  </div>
   <p id="cDesc"></p>
+</div>
+
+<div id="indoorRoot">
+  <div class="ih-top">
+    <button type="button" class="ih-back" id="ihBack">← 返回沙盘</button>
+    <div class="ih-title"><b id="ihName">求索楼</b> · 第 <span id="ihFloor">1</span> 层 · 走廊</div>
+    <div class="ih-sub" id="ihSub"></div>
+    <div class="ih-paused">已暂停 · Esc 返回</div>
+  </div>
+  <div class="ih-rooms" id="ihRooms"></div>
+  <div class="ih-floors" id="ihFloors"></div>
+  <div class="ih-cross"></div>
+  <div class="ih-aim" id="ihAim"></div>
+  <div class="ih-room-info" id="ihRoomInfo"></div>
+  <div class="ih-hint" id="ihHint"><b>WASD</b> 移动 · <b>鼠标</b> 转向 · <b>E</b> 进入教室 · <b>PgUp/PgDn</b> 换层 · <b>Esc</b> 退出</div>
+  <div class="ih-resume" id="ihResume">点击画面继续漫游 · Esc 返回沙盘</div>
+  <div class="ih-mobile">
+    <div class="ih-mgroup">
+      <button type="button" class="ih-mbtn" id="ihBackBtn">▼</button>
+      <button type="button" class="ih-mbtn" id="ihFwdBtn">▲</button>
+    </div>
+    <button type="button" class="ih-mbtn" id="ihActBtn">E</button>
+  </div>
+  <div class="ih-fade" id="ihFade"></div>
 </div>
 
 <div id="lightbox">
@@ -448,8 +863,8 @@
     {n:'大音楼', gx:11.8, gy:1.66, w:7.4, d:0.80, f:6, k:'teach', major:1,
      desc:'六层教学实验楼，与大象楼并列构成楼群北段，长廊贯通、东西向展开。'},
     {n:'大器楼', gx:11.8, gy:2.62, w:3.0, d:0.80, f:6, k:'teach', aka:['工科楼'],
-     desc:'工科类教学实验楼，与恒思楼成对布置，中间以连廊相连。'},
-    {n:'恒思楼', gx:16.2, gy:2.62, w:3.0, d:0.80, f:5, k:'teach', aka:['理学楼','子思楼'],
+     desc:'工科类教学实验楼，与慎思楼成对布置，中间以连廊相连。'},
+    {n:'慎思楼', gx:16.2, gy:2.62, w:3.0, d:0.80, f:5, k:'teach', aka:['恒思楼','理学楼','子思楼'],
      desc:'理学类教学实验楼，位于楼群东列，实验与实训教室集中。'},
     {n:'大方楼', gx:11.8, gy:3.58, w:3.0, d:0.80, f:4, k:'teach', aka:['天音楼','教学楼A'],
      desc:'教学实验楼，南侧紧邻球场带，课间人流密集。'},
@@ -457,7 +872,7 @@
      desc:'文科类教学楼，与大方楼东西相对。'},
     {n:'洪涛楼', gx:11.8, gy:5.34, w:3.0, d:0.80, f:5, k:'teach', aka:['演洞楼'],
      desc:'教学实验楼，校园信息中心服务窗口设于本楼一层。'},
-    {n:'求实楼', gx:16.2, gy:5.34, w:3.0, d:0.80, f:5, k:'teach', aka:['求索楼','教1'],
+    {n:'求索楼', gx:16.2, gy:5.34, w:3.0, d:0.80, f:5, k:'teach', aka:['求实楼','教1'],
      desc:'教学实验楼，与洪涛楼以连廊相接。'},
     {n:'知新楼', gx:11.8, gy:6.30, w:3.0, d:0.80, f:5, k:'teach', aka:['教学楼B','知心楼'],
      desc:'教学楼B，公共课与多媒体教室集中于此。'},
@@ -473,6 +888,10 @@
      desc:'培训与创新创业基地，位于校园西北角、图书馆以北。'},
     {n:'俊秀图书馆', gx:3.4, gy:3.90, w:2.6, d:2.60, f:3, k:'lib', major:1, aka:['图书馆'],
      desc:'华侨捐资兴建的校图书馆，建筑面积约 1.3 万平方米，阅览座位 2180 席，藏书九十余万册，设电子阅览室与特藏室。'},
+    {n:'校史馆', gx:3.45, gy:0.95, w:1.30, d:0.95, f:1, k:'hall', aka:['华厦厅'],
+     desc:'俊秀图书馆北侧的校史陈列馆，记录学校自 1993 年创办以来的发展历程，与俊秀报告厅相邻，入口位于两馆之间。'},
+    {n:'俊秀报告厅', gx:3.45, gy:2.10, w:1.70, d:0.90, f:1, k:'hall', aka:['俊秀厅'],
+     desc:'位于俊秀图书馆与校史馆之间的多媒体报告厅，承办大型演出、讲座与开学典礼。'},
     {n:'钟楼', gx:10.7, gy:0.85, w:0.95, d:0.95, f:6, k:'tower', major:1, roof:'hip',
      desc:'校园北入口的标志性钟楼，砖红色坡顶，是校园天际线的坐标点。'},
     {n:'齐礼楼', gx:4.6, gy:9.80, w:3.2, d:2.00, f:3, k:'admin', major:1,
@@ -485,7 +904,7 @@
      desc:'报告厅，学术讲座、宣讲与典礼活动场地，与至善厅并列为校园公共活动核心。'},
     {n:'至善厅', gx:16.0, gy:8.70, w:1.7, d:1.05, f:2, k:'hall',
      desc:'报告厅，与明德厅相邻，承担大型会议与文艺活动。'},
-    {n:'LeHAS餐厅', gx:18.0, gy:9.40, w:1.8, d:1.05, f:2, k:'life', aka:['食堂'],
+    {n:'LOHAS餐厅', gx:18.0, gy:9.40, w:1.8, d:1.05, f:2, k:'life', aka:['食堂','LeHAS餐厅'],
      desc:'教学区两层食堂，面食饭食、汉堡炸鸡、麻辣烫与蛋糕店俱全。'},
     {n:'半月楼', gx:20.3, gy:8.60, w:1.8, d:1.50, f:5, k:'dorm',
      desc:'教学区学生宿舍，四人间上下铺，一层设面向全校免费开放的健身房。'},
@@ -493,7 +912,7 @@
      desc:'教学办公楼，位于中心广场西侧。'},
     {n:'明志楼', gx:14.0, gy:11.40, w:2.0, d:1.15, f:4, k:'admin', aka:['信息楼'],
      desc:'信息类教学办公楼，与致远楼分列广场东西。'},
-    {n:'体育馆', gx:17.2, gy:11.40, w:2.8, d:1.60, f:2, k:'sport', major:1, roof:'arch',
+    {n:'体育馆', gx:17.2, gy:11.40, w:2.8, d:1.60, f:2, k:'sport', major:1, roof:'arch', aka:['柯朝阳体育馆'],
      desc:'室内体育场馆，拱形屋面，含篮球、羽毛球等场地，紧邻田径场。'},
 
     /* —— 公寓区（学生宿舍群）—— */
@@ -512,7 +931,8 @@
     _b.aka = _b.aka || [];
   }
 
-  var POOL = {x:7.9, z:4.6, rx:1.55, rz:1.65};      // 萃园 · 滴水潭 / 日月池
+  var POOL = {x:7.9, z:4.6, rx:1.55, rz:1.65};      // 萃园 · 滴水潭 / 日月池（校方称天鹅湖）
+  var swans = [];                                    // 天鹅湖黑天鹅
   var PLAZA = {x:12.3, z:10.0, r:1.15};             // 中心广场
   var TRACK = {x:16.2, z:15.2, hw:1.25, hl:2.05};   // 田径场
   var COURT = {x:11.55, z:4.54, w:7.9, d:0.80};     // 球场带
@@ -529,16 +949,22 @@
     {x1:2.4, y1:15.7, x2:13.5, y2:15.7, w:0.80},
     {x1:9.4, y1:13.2, x2:13.8, y2:13.2, w:0.80},
     {x1:13.8, y1:13.2, x2:13.8, y2:16.6, w:0.75},
-    {x1:22.4, y1:4.0, x2:22.4, y2:16.8, w:0.70}
+    {x1:22.4, y1:4.0, x2:22.4, y2:16.8, w:0.70},
+    // 钟楼—教学楼群南北向道路（实拍：钟楼旁棕榈大道，北接钟楼、南接横路）
+    {x1:10.10, y1:7.9, x2:10.10, y2:2.05, w:0.84},
+    // 钟楼南侧东西向短路（连接钟楼与教学楼群）
+    {x1:10.10, y1:2.05, x2:11.62, y2:2.05, w:0.58},
+    // 萃园东侧东西向支路（图书馆→新南北路）
+    {x1:9.45, y1:5.35, x2:10.10, y2:5.35, w:0.52}
   ];
 
   var TREES = [
-    [6.3,3.0,.50],[6.3,5.2,.48],[9.9,3.4,.46],[9.9,5.8,.46],[11.3,7.5,.46],
+    [6.3,3.0,.50],[6.3,5.2,.48],[8.95,3.4,.46],[8.95,5.8,.46],[11.3,7.5,.46],
     [13.4,7.5,.46],[15.5,7.5,.46],[17.6,7.5,.46],[19.6,7.5,.46],[10.6,9.1,.46],
     [14.2,9.2,.46],[13.4,12.0,.46],[15.0,12.0,.46],[19.6,13.8,.46],[19.6,16.2,.46],
     [3.6,8.6,.46],[3.6,12.2,.46],
     [.4,1.5,.50],[.4,4.2,.46],[.4,7.2,.48],[.4,10.2,.44],[.4,13.2,.46],[.4,16.4,.48],
-    [3.0,1.4,.44],[6.0,2.6,.42],[10.4,2.2,.44],[20.6,1.2,.46],[22.7,2.6,.46],
+    [1.8,1.4,.44],[6.0,2.6,.42],[11.05,1.35,.44],[20.6,1.2,.46],[22.7,2.6,.46],
     [22.7,6.0,.44],[22.7,11.0,.44],[22.7,14.0,.46],[22.7,17.2,.46],[2.9,8.6,.42],
     [2.9,11.6,.42],[8.4,10.6,.40],[12.7,13.6,.42],[19.0,17.2,.46],[4.6,17.3,.42],
     [11.2,17.3,.42],[13.0,17.3,.42]
@@ -576,7 +1002,7 @@
 
   var scene = new THREE.Scene();
   var BG_NIGHT = new THREE.Color(0x05070a);
-  var BG_DAY   = new THREE.Color(0x101821);
+  var BG_DAY   = new THREE.Color(0xcfe4f2);
   scene.background = BG_NIGHT.clone();
   scene.fog = new THREE.Fog(0x05070a, 44, 118);
 
@@ -743,6 +1169,52 @@
   var rim = new THREE.DirectionalLight(0xffc98f, 0.0);
   rim.position.set(11, 5, 17);
   scene.add(rim);
+
+  /* ═══════════════ 3.6 天空穹顶与星空 ═══════════════ */
+  var skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {
+      top:    { value: new THREE.Color(0x0a1220) },
+      bottom: { value: new THREE.Color(0x1b2532) },
+      night:  { value: 1.0 }
+    },
+    vertexShader: [
+      'varying vec3 vP;',
+      'void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }'
+    ].join('\n'),
+    fragmentShader: [
+      'uniform vec3 top; uniform vec3 bottom; uniform float night; varying vec3 vP;',
+      'float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
+      'void main(){',
+      '  vec3 d = normalize(vP);',
+      '  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);',
+      '  h = pow(h, 0.8);',
+      '  vec3 col = mix(bottom, top, h);',
+      '  // 程序化星空：上半球稀疏星点，亮度按 hash 抖动',
+      '  if(d.y > 0.04){',
+      '    vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415926 + 0.5);',
+      '    vec2 gp = uv * vec2(520.0, 260.0);',
+      '    vec2 id = floor(gp), f = fract(gp);',
+      '    float r1 = hash21(id);',
+      '    if(r1 > 0.93){',
+      '      vec2 c = vec2(hash21(id + 17.3), hash21(id + 61.7));',
+      '      float dist = length(f - c);',
+      '      float star = smoothstep(0.26, 0.0, dist) * (1.1 + 0.9 * r1);',
+      '      col += vec3(star) * night;',
+      '    }',
+      '  }',
+      '  // 月亮 + 柔光晕（固定方向）',
+      '  float md = dot(d, normalize(vec3(-0.45, 0.62, -0.64)));',
+      '  float disc = smoothstep(0.9960, 0.9975, md);',
+      '  float halo = pow(max(md, 0.0), 160.0) * 0.7;',
+      '  col += vec3(1.2, 1.12, 0.96) * (disc + halo) * night;',
+      '  gl_FragColor = vec4(col, 1.0);',
+      '}'
+    ].join('\n')
+  });
+  var skyDome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 20), skyMat);
+  skyDome.renderOrder = -10;
+  scene.add(skyDome);
 
   /* ═══════════════ 4. 纹理工具 ═══════════════ */
   var MAXANISO = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy)
@@ -965,6 +1437,26 @@
     emissive:0x08303f, emissiveIntensity:0.22,
     transparent:true, opacity:0.94, envMapIntensity:1.1
   });
+  // 水面波纹法线（逐帧滚动）
+  var waterNormalTex = (function(){
+    var c = document.createElement('canvas'); c.width = c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+    for(var i=0;i<160;i++){
+      var x = Math.random()*256, y = Math.random()*256, r = 8+Math.random()*22;
+      var rg = g.createRadialGradient(x,y,0,x,y,r);
+      rg.addColorStop(0,'rgba(150,150,255,0.22)');
+      rg.addColorStop(0.6,'rgba(110,110,200,0.08)');
+      rg.addColorStop(1,'rgba(128,128,128,0)');
+      g.fillStyle = rg; g.fillRect(x-r,y-r,r*2,r*2);
+    }
+    var t = texLinear(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2,2);
+    return t;
+  })();
+  matWater.normalMap = waterNormalTex;
+  matWater.normalScale = new THREE.Vector2(0.28, 0.28);
   var matBank = new THREE.MeshStandardMaterial({color:0x6b6455, roughness:1});
   var matTrack = new THREE.MeshStandardMaterial({color:0x7d453a, roughness:1, side:THREE.DoubleSide});
   var matTurf = new THREE.MeshStandardMaterial({color:0x2a4a38, roughness:1, side:THREE.DoubleSide});
@@ -994,6 +1486,10 @@
     matDeck.map = t;
   })();
   var matTank = new THREE.MeshStandardMaterial({color:0xb7bcc2, roughness:0.42, metalness:0.65, envMapIntensity:0.9});
+  // 空调外机 / 屋顶太阳能板（细部建模）
+  var matAC = new THREE.MeshStandardMaterial({color:0xd9dbd8, roughness:0.62, metalness:0.24, envMapIntensity:0.5});
+  var matSolar = new THREE.MeshStandardMaterial({color:0x20384e, roughness:0.24, metalness:0.58, envMapIntensity:1.0});
+  var matStep = new THREE.MeshStandardMaterial({color:0xc9c1b1, roughness:0.94});
 
   // 接地阴影贴片
   var contactMat = (function(){
@@ -1158,6 +1654,13 @@
       dm2.rotation.y = Math.PI/2;
       world.add(dm2);
     }
+    // 钟楼—教学楼群新南北路中心虚线
+    for(var d3=2.3; d3<7.7; d3+=0.62){
+      var dm3 = new THREE.Mesh(dashGeo, matLine);
+      dm3.position.set(10.10 - CX, 0.013, d3 - CZ);
+      dm3.rotation.y = Math.PI/2;
+      world.add(dm3);
+    }
     // 人行道（沿主路两侧）
     var walk = new THREE.Mesh(new THREE.PlaneGeometry(18.5, 0.20), matWalk);
     walk.rotation.x = -Math.PI/2;
@@ -1166,6 +1669,29 @@
     var walk2 = walk.clone();
     walk2.position.z = 7.9 - CZ - 0.52;
     world.add(walk2);
+
+    // 人行横道（主路两处路口）
+    var zebraMat = new THREE.MeshBasicMaterial({color:0xe8e2cf, transparent:true, opacity:0.42});
+    var zg = new THREE.PlaneGeometry(0.34, 0.055); zg.rotateX(-Math.PI/2);
+    function crosswalk(cx, cz, vertical){
+      for(var z=0; z<6; z++){
+        var s = new THREE.Mesh(zg, zebraMat);
+        if(vertical){ s.position.set(cx - 0.40 + z*0.16, 0.014, cz); s.rotation.y = Math.PI/2; }
+        else { s.position.set(cx, 0.014, cz - 0.40 + z*0.16); }
+        world.add(s);
+      }
+    }
+    crosswalk(9.4 - CX, 15.7 - CZ, false);
+    crosswalk(9.4 - CX, 10.5 - CZ, false);
+
+    // 路侧停车位标线
+    var slotMat = new THREE.MeshBasicMaterial({color:0xe0d8bf, transparent:true, opacity:0.28});
+    var slotGeo = new THREE.PlaneGeometry(0.055, 0.30); slotGeo.rotateX(-Math.PI/2);
+    for(var p=0;p<8;p++){
+      var sl = new THREE.Mesh(slotGeo, slotMat);
+      sl.position.set((12.4 + p*0.36) - CX, 0.013, 16.55 - CZ);
+      world.add(sl);
+    }
   }
 
   function stadiumPts(hw, hl, n){
@@ -1251,6 +1777,44 @@
     }
   }
 
+  // 公寓区篮球场：紧贴南北主路（gx 9.4）西侧，齐礼楼与公寓区之间的空地
+  function buildDormCourt(){
+    var gx = 7.75, gy = 8.60, w = 1.05, d = 0.80;
+    var x0 = gx - CX, z0 = gy - CZ;
+    var base = new THREE.Mesh(new THREE.PlaneGeometry(w, d), matCourt);
+    base.rotation.x = -Math.PI/2;
+    base.position.set(x0 + w/2, 0.012, z0 + d/2);
+    base.receiveShadow = true;
+    world.add(base);
+    var lineMat = new THREE.LineBasicMaterial({color:0xf0ead8, transparent:true, opacity:0.78});
+    var pw = w - 0.08, pd = d - 0.08;
+    var px = x0 + 0.04, pz = z0 + 0.04;
+    var pts = [];
+    function seg(ax, az, bx, bz){ pts.push(px+ax, 0.017, pz+az, px+bx, 0.017, pz+bz); }
+    // 边界 + 中线
+    seg(0,0,pw,0); seg(pw,0,pw,pd); seg(pw,pd,0,pd); seg(0,pd,0,0);
+    seg(0,pd/2,pw,pd/2);
+    // 中圈
+    for(var a = 0; a < 28; a++){
+      var a1 = a/28*Math.PI*2, a2 = (a+1)/28*Math.PI*2, r = Math.min(pw,pd)*0.13;
+      seg(pw/2+Math.cos(a1)*r, pd/2+Math.sin(a1)*r,
+          pw/2+Math.cos(a2)*r, pd/2+Math.sin(a2)*r);
+    }
+    // 两端罚球区
+    var kw = pw*0.28, kd = pd*0.30;
+    seg((pw-kw)/2, 0, (pw+kw)/2, 0);
+    seg((pw-kw)/2, kd, (pw+kw)/2, kd);
+    seg((pw-kw)/2, 0, (pw-kw)/2, kd);
+    seg((pw+kw)/2, 0, (pw+kw)/2, kd);
+    seg((pw-kw)/2, pd, (pw+kw)/2, pd);
+    seg((pw-kw)/2, pd-kd, (pw+kw)/2, pd-kd);
+    seg((pw-kw)/2, pd-kd, (pw-kw)/2, pd);
+    seg((pw+kw)/2, pd-kd, (pw+kw)/2, pd);
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    world.add(new THREE.LineSegments(geo, lineMat));
+  }
+
   function buildWater(){
     var x = POOL.x - CX, z = POOL.z - CZ;
     var bank = new THREE.Mesh(new THREE.CircleGeometry(1, 48), matBank);
@@ -1305,8 +1869,36 @@
     var floor = new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.19,0.03,6), matStone);
     floor.position.y = 0.015;
     pav.add(floor);
-    pav.position.set(10.15 - CX, 0, 5.25 - CZ);
+    // 移至萃园东南岸：原址(10.15,5.25)被钟楼南北路与萃园支路占用
+    pav.position.set(8.90 - CX, 0, 6.60 - CZ);
     world.add(pav);
+
+    // 黑天鹅：校方资料「日月池边…天鹅栖息」，天鹅湖即萃园池潭
+    var swanMat = new THREE.MeshStandardMaterial({color:0x1c2024, roughness:0.52, metalness:0.08});
+    var beakMat = new THREE.MeshStandardMaterial({color:0xd97a3c, roughness:0.7});
+    function addSwan(dx, dz, rot){
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), swanMat);
+      body.scale.set(0.92, 0.52, 1.28); body.position.y = 0.075; body.castShadow = true; g.add(body);
+      var tail = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.14, 8), swanMat);
+      tail.rotation.x = -Math.PI/2; tail.position.set(0, 0.09, -0.20); g.add(tail);
+      var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.10, 0.13), new THREE.Vector3(0, 0.19, 0.20),
+        new THREE.Vector3(0, 0.29, 0.17), new THREE.Vector3(0, 0.30, 0.11)
+      ]);
+      var neck = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.023, 6, false), swanMat);
+      neck.castShadow = true; g.add(neck);
+      var head = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), swanMat);
+      head.position.set(0, 0.30, 0.11); g.add(head);
+      var beak = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.085, 8), beakMat);
+      beak.rotation.x = Math.PI/2; beak.position.set(0, 0.294, 0.17); g.add(beak);
+      g.position.set(x + dx, 0.055, z + dz);
+      g.rotation.y = rot;
+      g.userData.baseY = 0.055; g.userData.baseRot = rot;
+      world.add(g); swans.push(g);
+    }
+    addSwan(-0.78, 0.58, 0.55);
+    addSwan(0.62, -0.74, 2.35);
   }
 
   function buildPlaza(){
@@ -1374,6 +1966,9 @@
       if(free && Math.hypot((px-POOL.x)/POOL.rx,(pz-POOL.z)/POOL.rz) < 1.35) free = false;
       if(free && Math.hypot((px-TRACK.x)/TRACK.hw,(pz-TRACK.z)/TRACK.hl) < 1.35) free = false;
       if(free && Math.abs(pz - 7.9) < 0.75 && px > 2.5 && px < 22) free = false;
+      // 避让钟楼—教学楼群南北向新路
+      if(free && Math.abs(px - 10.10) < 0.72 && pz > 1.9 && pz < 7.9) free = false;
+      if(free && Math.abs(pz - 2.05) < 0.60 && px > 10.1 && px < 11.7) free = false;
       if(free){
         addTree(px - CX, pz - CZ, 0.95 + rnd() * 0.55, added + 3);
         added++;
@@ -1496,7 +2091,10 @@
     var spots = [
       [3.2,7.2],[4.6,7.2],[6.0,7.2],[7.4,7.2],[10.8,7.2],[12.2,7.2],[13.6,7.2],
       [16.4,7.2],[17.8,7.2],[19.2,7.2],[20.6,7.2],
-      [8.2,16.2],[10.6,16.2],[12.8,16.2],[9.4,15.0]
+      [8.2,16.2],[10.6,16.2],[12.8,16.2],[9.4,15.0],
+      // 钟楼—教学楼群南北路两侧棕榈行道树（实拍特征）
+      [9.40,2.6],[10.85,2.6],[9.40,3.9],[10.85,3.9],[9.40,5.2],[10.85,5.2],
+      [9.40,6.5],[10.85,6.5]
     ];
     for(var i=0;i<spots.length;i++){
       var g = new THREE.Group();
@@ -1542,7 +2140,9 @@
 
   function buildLamps(){
     var spots = [[9.4,16.4],[9.4,14.2],[9.4,11.8],[9.4,9.6],[5.6,7.9],[12.6,7.9],
-                 [16.8,7.9],[20.4,7.9],[13.8,13.2],[13.8,15.6]];
+                 [16.8,7.9],[20.4,7.9],[13.8,13.2],[13.8,15.6],
+                 // 新南北路路灯
+                 [10.10,2.9],[10.10,4.8],[10.10,6.7]];
     var postMat = new THREE.MeshStandardMaterial({color:0x2b3038, roughness:0.7, metalness:0.4});
     var bulbMat = new THREE.MeshBasicMaterial({color:0xffd9a3});
     for(var i=0;i<spots.length;i++){
@@ -1591,6 +2191,37 @@
     body.castShadow = true;
     body.receiveShadow = true;
     grp.add(body);
+
+    // 楼层腰线 / 挑檐（分层，增强体量节奏）
+    if(b.f >= 3 && b.k !== 'tower' && b.k !== 'sport'){
+      var bandMat = new THREE.MeshStandardMaterial({color:st.wall, roughness:0.92, envMapIntensity:0.3});
+      for(var fl=1; fl<b.f; fl++){
+        var fy = fl * HF;
+        var bandF = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, 0.012, 0.016), bandMat);
+        bandF.position.set(0, fy, d/2 + 0.009); grp.add(bandF);
+        var bandB = bandF.clone(); bandB.position.z = -d/2 - 0.009; grp.add(bandB);
+        var bandL = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.012, d + 0.03), bandMat);
+        bandL.position.set(-w/2 - 0.009, fy, 0); grp.add(bandL);
+        var bandR = bandL.clone(); bandR.position.x = w/2 + 0.009; grp.add(bandR);
+      }
+    }
+
+    // 空调外机（宿舍 / 教学 / 行政楼，沿长边两列布置）
+    if((b.k === 'dorm' || b.k === 'teach' || b.k === 'admin') && w > 1.4 && b.f >= 3){
+      var acGeo = new THREE.BoxGeometry(0.07, 0.05, 0.035);
+      var acX = w > 5 ? [-w*0.30, w*0.30] : [0];
+      for(var af=1; af<b.f; af++){
+        for(var ax=0; ax<acX.length; ax++){
+          var ac = new THREE.Mesh(acGeo, matAC);
+          ac.position.set(acX[ax], af*HF - 0.02, d/2 + 0.02);
+          ac.castShadow = true; grp.add(ac);
+          var ac2 = ac.clone(); ac2.position.z = -d/2 - 0.02; grp.add(ac2);
+          // 百叶格栅
+          var grid = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.030, 0.003), matTank);
+          grid.position.set(acX[ax], af*HF - 0.02, d/2 + 0.039); grp.add(grid);
+        }
+      }
+    }
 
     // 屋面
     var flatRoof = (b.roof !== 'hip' && b.roof !== 'arch');
@@ -1697,6 +2328,21 @@
         var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.13, 12), matTank);
         tank.position.set(-w*0.24, h + 0.075, d*0.10); tank.castShadow = true; grp.add(tank);
       }
+      // 屋顶太阳能板阵列（教学楼 / 宿舍 / 图书馆）
+      if((b.k === 'teach' || b.k === 'dorm' || b.k === 'lib') && w > 2.4){
+        var sc = 0, panelGeo = new THREE.BoxGeometry(0.16, 0.008, 0.10);
+        for(var pr=-1; pr<=1; pr+=2){
+          for(var pc=0; pc<Math.max(2, Math.floor(w/0.22)); pc++){
+            var px = pc * 0.21 - (Math.max(2, Math.floor(w/0.22))-1)*0.105;
+            var panel = new THREE.Mesh(panelGeo, matSolar);
+            panel.position.set(px*0.62, h + 0.055, pr*d*0.22);
+            panel.rotation.x = -0.28; panel.castShadow = true; grp.add(panel);
+            sc++;
+            if(sc > 22) break;
+          }
+          if(sc > 22) break;
+        }
+      }
     }
 
     // 入口雨棚
@@ -1707,6 +2353,12 @@
       var post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.42, 6), matTank);
       post1.position.set(-cw/2 + 0.04, 0.21, d/2 + 0.19); grp.add(post1);
       var post2 = post1.clone(); post2.position.x = cw/2 - 0.04; grp.add(post2);
+      // 入口台阶
+      for(var st=0; st<2; st++){
+        var step = new THREE.Mesh(new THREE.BoxGeometry(cw*1.16, 0.028, 0.09), matStep);
+        step.position.set(0, 0.014 + st*0.026, d/2 + 0.30 - st*0.075);
+        step.receiveShadow = true; grp.add(step);
+      }
     }
 
     // 拾取
@@ -1746,30 +2398,57 @@
 
   var hovered = -1, selected = -1;
 
-  // 贴合楼栋轮廓的发光边框
-  function buildHalo(group, w, d, color, op){
-    for(var i=group.children.length-1;i>=0;i--) group.remove(group.children[i]);
-    var t = 0.06, m = 0.30;
-    var mat = new THREE.MeshBasicMaterial({
-      color:color, transparent:true, opacity:op,
+  // 选中楼栋的醒目高亮：半透明橙色光罩 + 楼体轮廓线 + 顶部光柱 + 地面光圈
+  // 旧版竖边平面在日间几乎不可见，定位教室时必须一眼看出是哪栋楼
+  function buildHalo(group, w, d, h, color, op){
+    while(group.children.length){
+      var old = group.children[0]; group.remove(old);
+      if(old.geometry) old.geometry.dispose();
+      if(old.material) old.material.dispose();
+    }
+    var boxGeo = new THREE.BoxGeometry(w + 0.10, h + 0.06, d + 0.10);
+    // 光罩：正常混合，日间也能明显染色（Additive 在浅色楼体上会被冲淡）
+    var shellMat = new THREE.MeshBasicMaterial({
+      color:color, transparent:true, opacity:op * 0.32,
+      depthWrite:false, side:THREE.DoubleSide
+    });
+    var shell = new THREE.Mesh(boxGeo, shellMat);
+    shell.position.y = h/2;
+    group.add(shell);
+    // 轮廓线：楼体边缘清晰描边
+    var edgeMat = new THREE.LineBasicMaterial({color:color, transparent:true, opacity:Math.min(1, op * 1.1), depthWrite:false});
+    var edges = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMat);
+    edges.position.y = h/2;
+    group.add(edges);
+    // 顶部光柱 + 光球：远距离/俯视也能定位到目标楼
+    var beamMat = new THREE.MeshBasicMaterial({
+      color:color, transparent:true, opacity:0.55,
       blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide
     });
-    var W = w + m, D = d + m;
-    var gh = new THREE.PlaneGeometry(W + t, t); gh.rotateX(-Math.PI/2);
-    var gv = new THREE.PlaneGeometry(t, D + t); gv.rotateX(-Math.PI/2);
-    var e1 = new THREE.Mesh(gh, mat); e1.position.z =  D/2; group.add(e1);
-    var e2 = new THREE.Mesh(gh, mat); e2.position.z = -D/2; group.add(e2);
-    var e3 = new THREE.Mesh(gv, mat); e3.position.x =  W/2; group.add(e3);
-    var e4 = new THREE.Mesh(gv, mat); e4.position.x = -W/2; group.add(e4);
-    group.userData.mat = mat;
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.09, 1.6, 12, 1, true), beamMat);
+    beam.position.y = h + 0.82;
+    group.add(beam);
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), beamMat);
+    cap.position.y = h + 1.62;
+    group.add(cap);
+    // 地面光圈
+    var ringMat = new THREE.MeshBasicMaterial({
+      color:color, transparent:true, opacity:0.55,
+      blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide
+    });
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 32), ringMat);
+    ring.rotation.x = -Math.PI/2;
+    ring.position.y = 0.06;
+    group.add(ring);
+    group.userData.mat = shellMat;
   }
 
   function placeHalo(group, i){
     var o = BUILDING_OBJ[i];
     if(!o) return;
     var isSel = (group === selHalo);
-    buildHalo(group, o.w, o.d, isSel ? 0xffb469 : 0xffffff, isSel ? 0.85 : 0.32);
-    group.position.set(o.group.position.x, 0.035, o.group.position.z);
+    buildHalo(group, o.w, o.d, o.h, isSel ? 0xff7a3c : 0xffffff, isSel ? 0.9 : 0.30);
+    group.position.set(o.group.position.x, 0.02, o.group.position.z);
     group.rotation.y = o.data.rot || 0;
   }
 
@@ -1826,6 +2505,7 @@
   }
 
   canvas.addEventListener('pointerdown', function(ev){
+    if(IND.active) return;
     canvas.setPointerCapture && canvas.setPointerCapture(ev.pointerId);
     drag = {
       x:ev.clientX, y:ev.clientY,
@@ -1836,6 +2516,7 @@
   });
 
   canvas.addEventListener('pointermove', function(ev){
+    if(IND.active) return;
     if(!drag){
       // 悬浮检测
       hoverTest(ev.clientX, ev.clientY);
@@ -1861,6 +2542,7 @@
   });
 
   function endDrag(ev){
+    if(IND.active) return;
     if(drag && drag.moved < 6){
       clickTest(ev.clientX, ev.clientY);
     }
@@ -1872,6 +2554,7 @@
   canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 
   canvas.addEventListener('wheel', function(ev){
+    if(IND.active) return;
     ev.preventDefault();
     goal.radius *= (1 + Math.sign(ev.deltaY) * 0.11);
     clampGoal();
@@ -1880,6 +2563,7 @@
   // 触屏双指缩放
   var touchDist = 0;
   canvas.addEventListener('touchmove', function(ev){
+    if(IND.active) return;
     if(ev.touches.length === 2){
       var dx = ev.touches[0].clientX - ev.touches[1].clientX;
       var dy = ev.touches[0].clientY - ev.touches[1].clientY;
@@ -1950,15 +2634,19 @@
     else { deselect(); }
   }
 
-  // 实景照片映射：来源为学校招生办官网相册与航拍校园原图
+  // 实景照片映射：来源为学校官网/招生办公开相册（绝对路径，iframe 与独立页都能取到）
   function photoFor(b){
-    if(b.n === '齐礼楼') return {src:'./photos/qili.jpg', cap:'齐礼楼 · 学校官网航拍', exact:true};
-    if(b.n === '大器楼' || b.n === '钟楼') return {src:'./photos/daqi.jpg', cap:(b.n === '钟楼' ? '钟楼与教学楼群 · 学校官网航拍' : '大器楼 · 学校官网航拍'), exact:true};
-    if(b.n === '知新楼') return {src:'./photos/zhixin.jpg', cap:'知新楼 · 学校官网航拍', exact:true};
-    if(b.n === '明志楼') return {src:'./photos/mingzhi.jpg', cap:'明志楼 · 学校官网相册', exact:true};
-    if(b.n === '培训中心一期' || b.n === '培训中心二期') return {src:'./photos/gate.jpg', cap:'校门与培训中心 · 学校官网航拍', exact:false};
-    if(b.k === 'teach') return {src:'./photos/teaching.jpg', cap:'教学实验楼群 · 同类建筑实景', exact:false};
-    return {src:'./photos/campus.jpg', cap:'校园实景 · 学校官网航拍', exact:false};
+    if(b.n === '齐礼楼') return {src:'/photos/qili.jpg', cap:'齐礼楼 · 学校官网航拍', exact:true};
+    if(b.n === '大器楼' || b.n === '钟楼') return {src:'/photos/daqi.jpg', cap:(b.n === '钟楼' ? '钟楼与教学楼群 · 学校官网航拍' : '大器楼 · 学校官网航拍'), exact:true};
+    if(b.n === '知新楼') return {src:'/photos/zhixin.jpg', cap:'知新楼 · 学校官网航拍', exact:true};
+    if(b.n === '明志楼') return {src:'/photos/mingzhi.jpg', cap:'明志楼 · 学校官网相册', exact:true};
+    if(b.n === '俊秀图书馆') return {src:'/photos/library.jpg', cap:'俊秀图书馆 · 学校招生办实景', exact:true};
+    if(b.n === '体育馆') return {src:'/photos/gym.jpg', cap:'柯朝阳体育馆 · 学校招生办实景', exact:true};
+    if(b.n === 'LOHAS餐厅') return {src:'/photos/canteen.jpg', cap:'LOHAS餐厅内景 · 学校招生办实景', exact:false};
+    if(b.n === '半月楼' || b.n.indexOf('公寓') === 0) return {src:'/photos/dorm.jpg', cap:'学生公寓实景 · 学校招生办相册', exact:false};
+    if(b.n === '培训中心一期' || b.n === '培训中心二期') return {src:'/photos/gate.jpg', cap:'校门与培训中心 · 学校官网航拍', exact:false};
+    if(b.k === 'teach') return {src:'/photos/teaching.jpg', cap:'教学实验楼群 · 同类建筑实景', exact:false};
+    return {src:'/photos/aerial.jpg', cap:'校园航拍 · 学校招生办相册', exact:false};
   }
 
   function selectBuilding(i){
@@ -1993,6 +2681,18 @@
     for(var j=0;j<list.length;j++){
       list[j].classList.toggle('active', +list[j].dataset.bid === i);
     }
+    // 进入楼内入口
+    var enterBtn = document.getElementById('cEnter');
+    if(enterBtn){
+      enterBtn.dataset.bid = i;
+      enterBtn.disabled = (b.k === 'tower');
+      enterBtn.textContent = b.k === 'tower' ? '该建筑暂不开放室内' : '进入楼内 · 第一人称漫游';
+      var note = document.getElementById('cEnterNote');
+      var roomCount = (classroomByBuilding[b.n] || []).length;
+      if(note) note.textContent = b.k === 'tower' ? '钟楼为地标建筑'
+        : (roomCount ? ('WASD 移动 · 鼠标转向 · 共 ' + roomCount + ' 间教室') : '教室目录接入中 · 当前为楼层示意');
+    }
+    setLabelHot(i, true);
     refreshGlow();
   }
 
@@ -2002,13 +2702,15 @@
     document.getElementById('card').classList.remove('show');
     var list = document.querySelectorAll('#indexList .item');
     for(var j=0;j<list.length;j++) list[j].classList.remove('active');
+    setLabelHot(-1, false);
     refreshGlow();
   }
 
   function pinyinish(n){
     var map = {'齐礼楼':'QILI BUILDING','俊秀图书馆':'JUNXIU LIBRARY','体育馆':'GYMNASIUM',
       '钟楼':'CLOCK TOWER','明德厅':'MINGDE HALL','至善厅':'ZHISHAN HALL',
-      '半月楼':'BANYUE DORM','培训中心一期':'TRAINING CENTER I','培训中心二期':'TRAINING CENTER II'};
+      '半月楼':'BANYUE DORM','培训中心一期':'TRAINING CENTER I','培训中心二期':'TRAINING CENTER II',
+      '慎思楼':'SHENSI BUILDING','求索楼':'QIUSUO BUILDING','LOHAS餐厅':'LOHAS CAFETERIA'};
     if(map[n]) return map[n];
     if(n.indexOf('公寓') === 0) return 'APARTMENT ' + n.replace('公寓','');
     return 'TEACHING BUILDING';
@@ -2020,9 +2722,12 @@
   var courseItems = [];
   var courseByBuilding = {};
 
+  // 课程库里仍有旧楼名（求实楼/恒思楼），新版沙盘用官方名（求索楼/慎思楼）
+  var COURSE_BLD_ALIAS = {'求实楼':'求索楼','恒思楼':'慎思楼','LeHAS餐厅':'LOHAS餐厅'};
   function buildingOfCourse(classroom){
     if(!classroom) return '';
-    return String(classroom).split('-')[0].trim();
+    var b = String(classroom).split('-')[0].trim();
+    return COURSE_BLD_ALIAS[b] || b;
   }
 
   function rebuildCourseIndex(){
@@ -2035,10 +2740,29 @@
     }
     // 若当前有选中的楼，刷新课程区
     if(selected >= 0) renderCourses(BUILDINGS[selected].n);
+    // 调标签密度：课程数据到达后，非 major 教学楼若本学期无课，隐藏其标签，缓解楼群标签拥挤
+    refreshCourseLabels();
+  }
+
+  /** 无课的非 major 教学楼 → 隐藏标签（major 楼与有课楼保留） */
+  function refreshCourseLabels(){
+    if(!courseItems.length || !LABELS.length) return;
+    for(var i=0;i<LABELS.length;i++){
+      var L = LABELS[i];
+      if(L.bid < 0) continue;          // 地标（land）不动
+      var b = BUILDINGS[L.bid];
+      if(!b) continue;
+      if(b.major) { L.noCourseHide = false; continue; }   // major 楼始终显示
+      var hasCourse = courseByBuilding[b.n] && courseByBuilding[b.n].length;
+      // 只有非 major 且无课的楼才隐藏（有课的一定保留，方便点楼看课）
+      L.noCourseHide = !hasCourse;
+    }
   }
 
   var WEEK_CN = ['日','一','二','三','四','五','六'];
-  function renderCourses(buildingName){
+
+  /** 个人课表：本学期课程（非热力模式） */
+  function renderSemesterCourses(buildingName){
     var box = document.getElementById('cCourses');
     var list = courseByBuilding[buildingName] || [];
     if(!courseItems.length){
@@ -2064,12 +2788,844 @@
     box.innerHTML = html;
   }
 
+  /* ═══════════════ 数字孪生：教室目录与空闲教室 ═══════════════ */
+  /** 本地兜底：教室串 → 规范房号（父页面已预计算，正常不会走到这里） */
+  function localRoomKey(raw){
+    var s = String(raw || '').trim();
+    if(!s) return '';
+    var m = s.match(/(\d{3,4})/);
+    if(!m) return '';
+    return buildingOfCourse(s) + '-' + m[1];
+  }
+  function localRoomKeys(raw){
+    var parts = String(raw || '').split(/[\/、,，;；]/), out = [];
+    for(var i=0;i<parts.length;i++){
+      var k = localRoomKey(parts[i]);
+      if(k && out.indexOf(k) < 0) out.push(k);
+    }
+    return out;
+  }
+  function buildClassroomIndex(){
+    classroomByBuilding = {};
+    for(var i=0;i<classrooms.length;i++){
+      var c = classrooms[i];
+      var b = c.building || buildingOfCourse(c.roomNo || '');
+      if(!b) continue;
+      if(!classroomByBuilding[b]) classroomByBuilding[b] = [];
+      classroomByBuilding[b].push({
+        roomNo: c.roomNo, roomKey: c.roomKey || localRoomKey(c.roomNo),
+        floorNo: c.floorNo, capacity: c.capacity, type: c.type, status: c.status, name: c.name
+      });
+    }
+  }
+  /** 本时段空闲教室 = 目录内正常教室 - 本时段已排课教室 */
+  function freeRoomsFor(name, heatMap){
+    var rooms = classroomByBuilding[name] || [];
+    var usable = [], maintenance = 0;
+    for(var i=0;i<rooms.length;i++){
+      var r = rooms[i];
+      if(r.status && r.status !== '正常'){ maintenance++; continue; }
+      usable.push(r);
+    }
+    var occupied = {}, unmatched = 0;
+    var d = heatMap && heatMap[name];
+    var cs = d ? d.courses : [];
+    for(var j=0;j<cs.length;j++){
+      var c = cs[j];
+      var keys = (c.roomKeys && c.roomKeys.length) ? c.roomKeys : localRoomKeys(c.location);
+      if(!keys.length){ unmatched++; continue; }
+      var hit = false;
+      for(var k=0;k<keys.length;k++){
+        for(var q=0;q<usable.length;q++){
+          if(usable[q].roomKey === keys[k]){ occupied[keys[k]] = 1; hit = true; }
+        }
+      }
+      if(!hit) unmatched++;
+    }
+    var free = [];
+    for(var z=0;z<usable.length;z++){
+      if(!occupied[usable[z].roomKey]) free.push(usable[z]);
+    }
+    free.sort(function(a,b){
+      var fa = Number(a.floorNo) || 0, fb = Number(b.floorNo) || 0;
+      if(fa !== fb) return fa - fb;
+      return String(a.roomNo).localeCompare(String(b.roomNo), 'zh-CN', {numeric:true});
+    });
+    return {free:free, total:usable.length, occupied:Object.keys(occupied), unmatched:unmatched, maintenance:maintenance};
+  }
+  function fmtTime(ts){
+    if(!ts) return '';
+    try{ return new Date(ts).toLocaleTimeString('zh-CN', {hour12:false, hour:'2-digit', minute:'2-digit'}); }catch(e){ return ''; }
+  }
+  /** 热力模式：本时段课程 + 空闲教室 */
+  function renderLivePanel(name, heatMap){
+    var box = document.getElementById('cCourses');
+    var prev = box.querySelector('.list');
+    var scroll = prev ? prev.scrollTop : 0;
+    var d = heatMap && heatMap[name];
+    var cs = d ? d.courses : [];
+    var info = freeRoomsFor(name, heatMap);
+    var html = '<div class="ch">本时段课程 · ' + fmtSlot() + ' · ' + cs.length + ' 门</div>';
+    if(!cs.length){
+      html += '<div class="empty">本时段无课</div>';
+    } else {
+      html += '<div class="list live-list">';
+      for(var i=0;i<cs.length;i++){
+        var c = cs[i];
+        var stu = Number(c.students != null ? c.students : (c.stat && c.stat.total) || 0) || 0;
+        var cap = Number(c.capacity || 0) || 0;
+        html += '<div class="item"><b>' + (c.name || '') + '</b>'
+             + '<span>' + (c.teacher || '—') + ' · ' + (c.location || '—')
+             + ' · ' + stu + (cap ? '/' + cap : '') + ' 人</span></div>';
+      }
+      html += '</div>';
+    }
+    html += '<div class="ch sub">空闲教室 · ' + (classroomsLoaded ? info.free.length + ' 间' : '目录接入中') + '</div>';
+    if(!classroomsLoaded){
+      html += '<div class="empty">教室目录接入中…</div>';
+    } else if(!info.total){
+      html += '<div class="empty">本楼暂无教室目录</div>';
+    } else if(!info.free.length){
+      html += '<div class="empty">本时段教室已排满</div>';
+    } else {
+      html += '<div class="list room-list">';
+      for(var r=0;r<info.free.length;r++){
+        var room = info.free[r];
+        var meta = [];
+        if(room.floorNo) meta.push(room.floorNo + ' 层');
+        if(room.capacity) meta.push(room.capacity + ' 座');
+        if(room.type) meta.push(room.type);
+        html += '<div class="ritem"><b>' + (room.roomKey || room.roomNo || '') + '</b><span>' + (meta.join(' · ') || '—') + '</span></div>';
+      }
+      html += '</div>';
+    }
+    if(info.unmatched){
+      html += '<div class="note">另有 ' + info.unmatched + ' 门课教室不在目录，空闲结果仅供参考</div>';
+    }
+    box.innerHTML = html;
+    box.classList.add('show');
+    var next = box.querySelector('.list');
+    if(next) next.scrollTop = scroll;
+    window.__zhixueCard = {
+      building: name,
+      slotCourses: cs.length,
+      freeRooms: info.free.map(function(x){ return x.roomKey; }),
+      occupiedRooms: info.occupied,
+      unmatchedCount: info.unmatched,
+    };
+  }
+  /** 详情卡课程区统一入口（单向：refreshHeat/selectBuilding → renderCourses → renderHeatCard） */
+  function renderCourses(buildingName, heatMap){
+    if(!heatMap) heatMap = computeHeat();
+    if(heatOn) renderLivePanel(buildingName, heatMap);
+    else renderSemesterCourses(buildingName);
+    if(typeof renderHeatCard === 'function') renderHeatCard(buildingName, heatMap);
+  }
+
+  /* ═══════════════ 数字孪生：全校选课热力 ═══════════════ */
+  // heatCourses: [{name, location, time, teacher, students, capacity, stat:{...}}]
+  var heatCourses = [];
+  var heatDay = 1;              // 周一
+  var heatPeriod = '1-2';       // 第 1-2 节
+  var heatOn = false;
+  var heatBig = false;
+  var heatLoaded = false;
+  var heatUpdatedAt = 0;
+  var liveSlot = null;          // 父页面下发的实时节次（权威）
+  var autoFollow = true;
+  var classrooms = [];
+  var classroomByBuilding = {};
+  var classroomsLoaded = false;
+  var PERIODS = ['1-2','3-4','5-6','7-8','9-10'];
+  var DAY_CN = ['','一','二','三','四','五','六','日'];
+  var WEEK_MAP = {'周一':1,'周二':2,'周三':3,'周四':4,'周五':5,'周六':6,'周日':7,'周天':7};
+  function timeToPeriod(raw){
+    var h = parseInt(String(raw).split(':')[0], 10);
+    if(isNaN(h)) return '';
+    if(h <= 8) return '1-2';
+    if(h === 9 || h === 10) return '3-4';
+    if(h >= 11 && h <= 14) return '5-6';
+    if(h === 15 || h === 16) return '7-8';
+    return '9-10';
+  }
+  /** 把课程 time 字符串拆成 [{day, period}]，与课表页 parseSchedule 同口径 */
+  function parseHeatSlots(c){
+    var raw = c.time || c.schedule || '';
+    var out = [], re = /(周[一二三四五六日天])\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g, m;
+    while((m = re.exec(raw))){
+      var day = WEEK_MAP[m[1]], p = timeToPeriod(m[2]);
+      if(day && p) out.push({day:day, period:p});
+    }
+    return out;
+  }
+  /** 下一节：当天最后一节后顺延到下一天 */
+  function nextSlotOf(day, period){
+    var idx = PERIODS.indexOf(period);
+    if(idx < 0) return {day:day, period:PERIODS[0]};
+    if(idx < PERIODS.length - 1) return {day:day, period:PERIODS[idx + 1]};
+    return {day: day >= 7 ? 1 : day + 1, period: PERIODS[0]};
+  }
+  function computeHeat(){ return computeHeatFor(heatDay, heatPeriod); }
+  /** 计算指定时段楼栋占用：{buildingName: {students, capacity, courses, rate}} */
+  function computeHeatFor(day, period){
+    var map = {};
+    for(var i=0;i<heatCourses.length;i++){
+      var c = heatCourses[i];
+      var slots = parseHeatSlots(c);
+      var hit = false;
+      for(var s=0;s<slots.length;s++){
+        if(slots[s].day === day && slots[s].period === period){ hit = true; break; }
+      }
+      if(!hit) continue;
+      var b = buildingOfCourse(c.location || c.classroom);
+      if(!b) continue;
+      if(!map[b]) map[b] = {students:0, capacity:0, courses:[], rate:0};
+      var stu = Number(c.students != null ? c.students : (c.stat && c.stat.total) || 0) || 0;
+      var cap = Number(c.capacity || 0) || 0;
+      map[b].students += stu;
+      map[b].capacity += cap;
+      map[b].courses.push(c);
+    }
+    for(var k in map){
+      var o = map[k];
+      o.rate = o.capacity > 0 ? o.students / o.capacity : 0;
+    }
+    return map;
+  }
+  /** 占用率 → 绿→黄→红（HSL：120°→0°） */
+  function heatColor(rate){
+    var r = Math.max(0, Math.min(1.35, rate));
+    var hue = 120 * (1 - Math.min(1, r / 1.0));
+    return new THREE.Color().setHSL(hue / 360, 0.82, 0.50);
+  }
+  /** 楼栋染色光罩：独立半透明外壳，不改原立面材质（避免与 glow/昼夜冲突） */
+  var HEAT_SHELLS = [];
+  function buildHeatShells(){
+    var geoCache = {};
+    for(var i=0;i<BUILDING_OBJ.length;i++){
+      var o = BUILDING_OBJ[i];
+      var key = o.w + '_' + o.h + '_' + o.d;
+      if(!geoCache[key]) geoCache[key] = new THREE.BoxGeometry(o.w + 0.06, o.h + 0.02, o.d + 0.06);
+      var mat = new THREE.MeshBasicMaterial({
+        color: 0x22c55e, transparent: true, opacity: 0,
+        depthWrite: false, side: THREE.DoubleSide, fog: false
+      });
+      var shell = new THREE.Mesh(geoCache[key], mat);
+      shell.position.y = o.h / 2;
+      shell.renderOrder = 4;
+      shell.visible = false;
+      o.group.add(shell);
+      HEAT_SHELLS.push({mat:mat, shell:shell, name:o.data.n});
+    }
+  }
+  function applyHeatShells(heatMap){
+    for(var i=0;i<HEAT_SHELLS.length;i++){
+      var H = HEAT_SHELLS[i], d = heatMap[H.name];
+      if(!heatOn || !d || !d.capacity){
+        H.shell.visible = false;
+        continue;
+      }
+      H.shell.visible = true;
+      var col = heatColor(d.rate);
+      H.mat.color.copy(col);
+      // 占用越高越不透明；日间光照强，整体上调保证可见
+      H.mat.opacity = 0.20 + Math.min(1, d.rate) * 0.42;
+    }
+  }
+  /** 楼名标签追加占用率角标 */
+  function applyHeatLabels(heatMap){
+    for(var i=0;i<LABELS.length;i++){
+      var L = LABELS[i];
+      if(L.bid < 0 || !L.hc) continue;
+      var name = BUILDINGS[L.bid] && BUILDINGS[L.bid].n;
+      var d = name && heatMap[name];
+      if(heatOn && d && d.capacity){
+        // 热力模式：即使个人课表没这栋楼，也要显示全校占用率
+        L.noCourseHide = false;
+        L.hc.textContent = Math.round(d.rate * 100) + '%';
+        L.hc.style.background = '#' + heatColor(d.rate).getHexString();
+      } else {
+        L.hc.textContent = '';
+      }
+      L.bw = null;   // 角标改变宽度，强制重排时重算
+    }
+    if(!heatOn && typeof refreshCourseLabels === 'function') refreshCourseLabels();
+  }
+  function fmtSlot(){
+    if(liveSlot && liveSlot.label) return liveSlot.label;
+    return '周' + DAY_CN[heatDay] + ' ' + heatPeriod + ' 节';
+  }
+  /** 渲染大屏 KPI + 楼栋排行 + 课程热力明细 */
+  function renderDash(heatMap){
+    if(!heatBig) return;
+    var tc=0, ts=0, tcap=0;
+    for(var i=0;i<heatCourses.length;i++){
+      var c = heatCourses[i], slots = parseHeatSlots(c), hit = false;
+      for(var s=0;s<slots.length;s++) if(slots[s].day===heatDay && slots[s].period===heatPeriod){ hit = true; break; }
+      if(!hit) continue;
+      tc++;
+      ts += Number(c.students != null ? c.students : (c.stat && c.stat.total) || 0) || 0;
+      tcap += Number(c.capacity || 0) || 0;
+    }
+    document.getElementById('dkCourses').textContent = tc;
+    document.getElementById('dkStudents').textContent = ts;
+    document.getElementById('dkSeats').textContent = tcap;
+    document.getElementById('dkRate').textContent = (tcap > 0 ? Math.round(ts / tcap * 100) : 0) + '%';
+    document.getElementById('dashClock').textContent = 'CAMPUS DIGITAL TWIN · ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+    document.getElementById('dashSlot').textContent = fmtSlot();
+
+    var rows = [];
+    for(var k in heatMap){
+      var d = heatMap[k];
+      if(d.capacity) rows.push({name:k, rate:d.rate, students:d.students, capacity:d.capacity, courses:d.courses.length});
+    }
+    rows.sort(function(a,b){ return b.students - a.students; });
+    var rk = document.getElementById('dashRank');
+    if(!rows.length) rk.innerHTML = '<div class="empty">当前时段暂无排课</div>';
+    else {
+      var html = '';
+      for(var j=0;j<Math.min(rows.length, 14);j++){
+        var r = rows[j], col = '#' + heatColor(r.rate).getHexString();
+        var pct = Math.min(100, Math.round(r.rate * 100));
+        html += '<div class="r"><span class="no">' + (j+1) + '</span><span class="nm">' + r.name + '</span>'
+             + '<span class="bar"><i style="width:' + pct + '%;background:' + col + '"></i></span>'
+             + '<span class="pc" style="color:' + col + '">' + pct + '%</span></div>';
+      }
+      rk.innerHTML = html;
+    }
+    var cl = [], seen = {};
+    for(var k2 in heatMap){
+      var cs = heatMap[k2].courses;
+      for(var q=0;q<cs.length;q++){
+        var cc = cs[q], key = cc.name + '_' + (cc.location || '');
+        if(seen[key]) continue;
+        seen[key] = 1;
+        cl.push({name:cc.name, loc:cc.location || '', students:Number(cc.students != null ? cc.students : (cc.stat && cc.stat.total) || 0) || 0,
+                 capacity:Number(cc.capacity || 0) || 0, teacher:cc.teacher || ''});
+      }
+    }
+    cl.sort(function(a,b){ return (b.capacity ? b.students/b.capacity : 0) - (a.capacity ? a.students/a.capacity : 0); });
+    var cbox = document.getElementById('dashCourses');
+    if(!cl.length) cbox.innerHTML = '<div class="empty">当前时段暂无课程</div>';
+    else {
+      var ch = '';
+      for(var z=0;z<Math.min(cl.length, 18);z++){
+        var x = cl[z], rate = x.capacity ? x.students / x.capacity : 0;
+        var col2 = '#' + heatColor(rate).getHexString();
+        ch += '<div class="r"><span class="nm" title="' + x.name + '">' + x.name + '</span>'
+            + '<span style="font-size:9px;color:var(--ink3)">' + x.students + '/' + x.capacity + '</span>'
+            + '<span class="bar"><i style="width:' + Math.min(100, Math.round(rate*100)) + '%;background:' + col2 + '"></i></span></div>';
+      }
+      cbox.innerHTML = ch;
+    }
+    // 下一节预测（孪生推演）
+    var ns = nextSlotOf(heatDay, heatPeriod);
+    var nh = computeHeatFor(ns.day, ns.period);
+    var nrows = [];
+    for(var nk in nh){ if(nh[nk].capacity) nrows.push({name:nk, rate:nh[nk].rate}); }
+    nrows.sort(function(a,b){ return b.rate - a.rate; });
+    var nx = document.getElementById('dashNext');
+    if(nx) nx.textContent = '下一节 周' + DAY_CN[ns.day] + ' ' + ns.period + ' · '
+      + (nrows[0] ? (nrows[0].name + ' ' + Math.round(nrows[0].rate * 100) + '%') : '暂无排课');
+  }
+  function refreshHeat(){
+    var heatMap = computeHeat();
+    applyHeatShells(heatMap);
+    applyHeatLabels(heatMap);
+    renderDash(heatMap);
+    if(selected >= 0) renderCourses(BUILDINGS[selected].n, heatMap);
+    window.__zhixueHeat = {courses: heatCourses.length, day: heatDay, period: heatPeriod, buildings: Object.keys(heatMap)};
+    window.__zhixueLive = {
+      slot: liveSlot, autoFollow: autoFollow,
+      classrooms: classrooms.length, heatLoaded: heatLoaded, classroomsLoaded: classroomsLoaded
+    };
+    if(IND.active) indRefreshHud();
+  }
+  /** 详情卡占用区块 */
+  function renderHeatCard(name, heatMap){
+    var box = document.getElementById('cHeat');
+    if(!heatOn){ box.classList.remove('show'); return; }
+    if(!heatMap) heatMap = computeHeat();
+    var d = heatMap && heatMap[name];
+    var rate = d && d.capacity ? d.rate : 0;
+    var pct = Math.round(rate * 100), col = '#' + heatColor(rate).getHexString();
+    box.classList.add('show');
+    document.getElementById('chRate').textContent = pct + '%';
+    document.getElementById('chRate').style.color = col;
+    document.getElementById('chBar').style.width = Math.min(100, pct) + '%';
+    document.getElementById('chBar').style.background = col;
+    var cn = d ? d.courses.length : 0;
+    var stu = d ? d.students : 0, cap = d ? d.capacity : 0;
+    document.getElementById('chMeta').innerHTML = fmtSlot() + ' · <span>' + cn + '</span> 门课 · <span>' + stu + '</span> / ' + cap + ' 座'
+      + (heatUpdatedAt ? ' · 更新于 ' + fmtTime(heatUpdatedAt) : '');
+    var ns = nextSlotOf(heatDay, heatPeriod);
+    var nh = computeHeatFor(ns.day, ns.period);
+    var nd = nh[name];
+    var nxEl = document.getElementById('chNext');
+    if(nxEl){
+      nxEl.textContent = '下一节 周' + DAY_CN[ns.day] + ' ' + ns.period + ' · '
+        + (nd ? (nd.courses.length + ' 门课 · ' + Math.round(nd.rate * 100) + '%') : '无课');
+    }
+  }
+  /** 构建时段选择按钮（1-7 天；周末有公选/重修课） */
+  function buildHeatControls(){
+    var days = document.getElementById('heatDays');
+    var pers = document.getElementById('heatPers');
+    for(var d=1; d<=7; d++){
+      (function(day){
+        var b = document.createElement('button');
+        b.textContent = '周' + DAY_CN[day];
+        b.dataset.day = day;
+        b.onclick = function(){ applyHeatSelection(day, heatPeriod); };
+        days.appendChild(b);
+      })(d);
+    }
+    for(var p=0;p<PERIODS.length;p++){
+      (function(per){
+        var b = document.createElement('button');
+        b.textContent = per;
+        b.dataset.per = per;
+        b.onclick = function(){ applyHeatSelection(heatDay, per); };
+        pers.appendChild(b);
+      })(PERIODS[p]);
+    }
+    var nowBtn = document.getElementById('heatNowBtn');
+    if(nowBtn && !nowBtn.dataset.bound){
+      nowBtn.dataset.bound = '1';
+      nowBtn.onclick = function(){
+        autoFollow = true;
+        updateLiveBadge();
+        try{ window.parent.postMessage({type:'zhixue-heat-follow'}, '*'); }catch(e){}
+      };
+    }
+    syncHeatControls();
+    updateLiveBadge();
+  }
+
+  /* ── 常驻时间轴：0–24h 拖动回放，驱动热力时段 ── */
+  var viewerRole = '';
+  function applyRole(){
+    document.body.classList.toggle('student-view', viewerRole === 'student');
+  }
+
+  var timeScrub = null;
+  var TW_WINDOWS = [[480,580,'1-2'],[600,700,'3-4'],[840,940,'5-6'],[960,1060,'7-8'],[1140,1240,'9-10']];
+  var tbClock = document.getElementById('tbClock');
+  var tbLabel = document.getElementById('tbLabel');
+  var tbDate = document.getElementById('tbDate');
+  var tbOcc = document.getElementById('tbOcc');
+  var tbSlider = document.getElementById('tbSlider');
+  var tbLive = document.getElementById('tbLive');
+  var tbHeat = document.getElementById('tbHeat');
+  var tbStripKey = '';
+
+  function timeMinutes(){ var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function periodOfMinutes(m){
+    for(var i = 0; i < TW_WINDOWS.length; i++){
+      if(m >= TW_WINDOWS[i][0] && m < TW_WINDOWS[i][1]) return TW_WINDOWS[i][2];
+    }
+    return '';
+  }
+  function realDay(){ var d = new Date().getDay(); return d === 0 ? 7 : d; }
+
+  // 今日各时段课程密度带
+  function buildTimeStrip(day){
+    var key = day + '|' + heatCourses.length;
+    if(key === tbStripKey) return;
+    tbStripKey = key;
+    var counts = [0,0,0,0,0], i, j;
+    for(i = 0; i < heatCourses.length; i++){
+      var slots = parseHeatSlots(heatCourses[i]);
+      for(j = 0; j < slots.length; j++){
+        if(slots[j].day !== day) continue;
+        var k = PERIODS.indexOf(slots[j].period);
+        if(k >= 0) counts[k]++;
+      }
+    }
+    var mx = 1;
+    for(i = 0; i < counts.length; i++){ if(counts[i] > mx) mx = counts[i]; }
+    var html = '';
+    for(i = 0; i < PERIODS.length; i++){
+      var l = TW_WINDOWS[i][0] / 1440 * 100;
+      var wd = (TW_WINDOWS[i][1] - TW_WINDOWS[i][0]) / 1440 * 100;
+      var hh = counts[i] ? (24 + counts[i] / mx * 76) : 10;
+      html += '<i class="' + (counts[i] ? '' : 'z') + '" style="left:' + l.toFixed(2) +
+              '%;width:' + wd.toFixed(2) + '%;height:' + hh.toFixed(0) +
+              '%" title="第' + PERIODS[i] + '节 · ' + counts[i] + ' 门课"></i>';
+    }
+    tbHeat.innerHTML = html;
+  }
+
+  /* ── 真实太阳：集美经纬度 + NOAA 简化算法，驱动主光与昼夜 ── */
+  var GEO = { lat: 24.6189, lng: 118.0964 };
+  var sunFollow = true;     // true=跟随时间轴；手动点昼夜开关后转 false
+  var solarReady = false;   // init 完成前不写 envGoal（避免被 var 初始化覆盖）
+
+  function solarAt(d){
+    var start = new Date(d.getFullYear(), 0, 0);
+    var doy = Math.floor((d.getTime() - start.getTime()) / 86400000);
+    var hour = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+    var decl = (23.44 * Math.sin(2 * Math.PI * (284 + doy) / 365) * Math.PI) / 180;
+    var b = (2 * Math.PI * (doy - 81)) / 365;
+    var eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+    var lst = hour + ((GEO.lng - 120) * 4) / 60 + eot / 60;
+    var H = ((lst - 12) * 15 * Math.PI) / 180;
+    var lat = (GEO.lat * Math.PI) / 180;
+    var sinEl = Math.max(-1, Math.min(1,
+      Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(H)));
+    var el = Math.asin(sinEl);
+    var cosEl = Math.cos(el) || 1e-6;
+    var cosAz = Math.max(-1, Math.min(1,
+      (Math.sin(decl) - sinEl * Math.sin(lat)) / (cosEl * Math.cos(lat))));
+    var az = Math.acos(cosAz);
+    if(H > 0) az = 2 * Math.PI - az;
+    // 世界坐标：+x 东、+z 南（与 campusConfig 的 gx/gy 一致）
+    return { sinEl: sinEl, deg: el * 180 / Math.PI,
+             x: Math.sin(az) * cosEl, y: Math.max(0.24, sinEl), z: -Math.cos(az) * cosEl };
+  }
+
+  function applySolar(init){
+    if(!solarReady && !init) return;
+    var d;
+    if(timeScrub == null){
+      d = new Date();
+    } else {
+      d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setMinutes(timeScrub);
+    }
+    var s = solarAt(d);
+    // 主光按真实方位角绕校园中心摆放；夜间保留低位光维持阴影连续性
+    var R = 36, ce = Math.sqrt(Math.max(0, 1 - s.y * s.y));
+    sun.position.set(s.x * ce * R, s.y * R, s.z * ce * R);
+    if(!sunFollow) return;
+
+    // 傍晚缓慢变暗；只要太阳还在地平线上就算日间（暖色低角度光）
+    var e = Math.max(0, Math.min(1, (s.sinEl + 0.10) / 0.30));
+    envGoal = e;
+    if(init) envT = e;
+    var day = s.sinEl > 0;
+    if(day !== isDay){
+      isDay = day;
+      btnEnv.classList.toggle('on', !day);
+      document.getElementById('envTxt').textContent = day ? '日间' : '夜间';
+    }
+    return s;
+  }
+
+  /* ── 学生导航：经中部横路 → 南北主路，青色路线 + 流动箭头 ── */
+  var navGroup = new THREE.Group();
+  world.add(navGroup);
+  var navArrows = [];
+  var navCurve = null;
+  var lastFrom = null;          // 上一次所在楼（作为下次导航起点）
+  var NAV_Y = 0.30;
+
+  function bldCenter(name){
+    if(name === '校门') return {x: GATE.x - CX, z: GATE.z - CZ};
+    for(var i = 0; i < BUILDINGS.length; i++){
+      var b = BUILDINGS[i];
+      if(b.n === name) return {x: b.gx + b.w/2 - CX, z: b.gy + b.d/2 - CZ};
+    }
+    return null;
+  }
+  function clearNav(){
+    for(var i = navGroup.children.length - 1; i >= 0; i--){
+      var o = navGroup.children[i];
+      o.geometry && o.geometry.dispose();
+      navGroup.remove(o);
+    }
+    navArrows.length = 0;
+    navCurve = null;
+    var box = document.getElementById('stuRoute');
+    if(box) box.classList.remove('show');
+  }
+  function drawNav(fromName, toName){
+    clearNav();
+    if(!fromName || !toName) return;
+    var a = bldCenter(fromName), b = bldCenter(toName);
+    if(!a || !b) return;
+    // 起点 → 该楼最近的东西向横路 → 主路交点 → 目标所在横路 → 终点
+    var midZ = 7.9 - CZ, mainX = 9.4 - CX;
+    var pts = [
+      new THREE.Vector3(a.x, NAV_Y, a.z),
+      new THREE.Vector3(a.x, NAV_Y, midZ),
+      new THREE.Vector3(mainX, NAV_Y, midZ),
+      new THREE.Vector3(mainX, NAV_Y, b.z),
+      new THREE.Vector3(b.x, NAV_Y, b.z),
+    ];
+    navCurve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.08);
+    var tube = new THREE.Mesh(
+      new THREE.TubeGeometry(navCurve, 90, 0.075, 6, false),
+      new THREE.MeshBasicMaterial({color:0x22d3ee, transparent:true, opacity:0.9, depthWrite:false})
+    );
+    navGroup.add(tube);
+    for(var i = 0; i < 7; i++){
+      var ar = new THREE.Mesh(
+        new THREE.ConeGeometry(0.15, 0.38, 6),
+        new THREE.MeshBasicMaterial({color:0xecfeff, depthWrite:false})
+      );
+      ar.rotation.x = Math.PI / 2;
+      navGroup.add(ar);
+      navArrows.push({mesh: ar, t: i / 7});
+    }
+    lastFrom = toName;
+    var box = document.getElementById('stuRoute');
+    var path = document.getElementById('stuRoutePath');
+    if(box && path){
+      path.innerHTML = '<b>' + fromName + '</b> → <b>' + toName + '</b>';
+      box.classList.add('show');
+    }
+  }
+  function animateNav(dt){
+    if(!navCurve || !navArrows.length) return;
+    for(var i = 0; i < navArrows.length; i++){
+      var it = navArrows[i];
+      it.t += dt * 0.16;
+      if(it.t > 1) it.t -= 1;
+      var p = navCurve.getPointAt(it.t);
+      var tan = navCurve.getTangentAt(it.t);
+      it.mesh.position.copy(p);
+      it.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan.normalize());
+    }
+  }
+
+  /* ── 学生端：我的校园行程（数据来自本人课表 courseItems） ── */
+  var stuDay = new Date().getDay() || 7;
+  var stuList = document.getElementById('stuList');
+  var stuDays = document.getElementById('stuDays');
+  var stuMeta = document.getElementById('stuMeta');
+
+  function periodStart(key){
+    for(var i = 0; i < TW_WINDOWS.length; i++){
+      if(TW_WINDOWS[i][2] === key) return TW_WINDOWS[i][0];
+    }
+    return 9999;
+  }
+  /** 此刻正在上的节次 */
+  function curPerNow(){
+    var m = (timeScrub == null) ? timeMinutes() : timeScrub;
+    return periodOfMinutes(m);
+  }
+  /** 该节次在今天课表里的楼（作为导航起点） */
+  function courseBuildingAt(per){
+    if(!per) return '';
+    var day = new Date().getDay() || 7;
+    for(var i = 0; i < courseItems.length; i++){
+      var c = courseItems[i];
+      if(Number(c.dayOfWeek) === day && c.period === per){
+        return buildingOfCourse(c.classroom) || '';
+      }
+    }
+    return '';
+  }
+
+  function gotoBuilding(name){
+    for(var i = 0; i < BUILDINGS.length; i++){
+      if(BUILDINGS[i].n === name){ focusBuilding(i, true); return true; }
+    }
+    return false;
+  }
+  function renderStudentPanel(){
+    if(!stuList || viewerRole !== 'student') return;
+    var m = (timeScrub == null) ? timeMinutes() : timeScrub;
+    var curPer = periodOfMinutes(m);
+
+    // 星期切换
+    var dh = '';
+    for(var d = 1; d <= 7; d++){
+      dh += '<button data-d="' + d + '" class="' + (d === stuDay ? 'on' : '') + '">' + DAY_CN[d] + '</button>';
+    }
+    stuDays.innerHTML = dh;
+    var dayBtns = stuDays.querySelectorAll('button');
+    for(var i = 0; i < dayBtns.length; i++){
+      dayBtns[i].onclick = function(){ stuDay = Number(this.dataset.d); renderStudentPanel(); };
+    }
+
+    var list = [];
+    for(var k = 0; k < courseItems.length; k++){
+      var c = courseItems[k];
+      if(Number(c.dayOfWeek) !== stuDay) continue;
+      if(!c.period) continue;
+      list.push(c);
+    }
+    list.sort(function(a, b){ return periodStart(a.period) - periodStart(b.period); });
+
+    stuMeta.textContent = '周' + DAY_CN[stuDay] + ' · ' + list.length + ' 门';
+    if(!list.length){
+      stuList.innerHTML = '<div class="empty">这天没有课，去逛逛校园吧</div>';
+      document.getElementById('stuNextName').textContent = '今天没有课';
+      document.getElementById('stuNextMeta').textContent = '图书馆 / 体育馆照常开放';
+      document.getElementById('stuNextCd').textContent = '';
+      return;
+    }
+
+    // 课程列表
+    var html = '';
+    for(var j = 0; j < list.length; j++){
+      var it = list[j];
+      var st = periodStart(it.period);
+      var isNow = (stuDay === (timeScrub == null ? (new Date().getDay() || 7) : stuDay)) && it.period === curPer;
+      var isPast = st + 100 <= m;
+      html += '<div class="it' + (isNow ? ' now' : '') + (isPast ? ' past' : '') + '" data-b="' +
+              (buildingOfCourse(it.classroom) || '') + '">' +
+              '<div class="tm">' + it.period + '</div>' +
+              '<div class="bd"><b>' + (it.name || '') + '</b><span>' +
+              (it.classroom || '—') + ' · ' + (it.teacher || '—') + '</span></div></div>';
+    }
+    stuList.innerHTML = html;
+    var items2 = stuList.querySelectorAll('.it');
+    for(var q = 0; q < items2.length; q++){
+      items2[q].onclick = function(){
+        var b = this.dataset.b;
+        if(!b) return;
+        var from = lastFrom || (curPerNow() && courseBuildingAt(curPerNow())) || '校门';
+        drawNav(from, b);
+        gotoBuilding(b);
+      };
+    }
+
+    // 下一节：今天第一个还没开始的课
+    var next = null;
+    for(var z = 0; z < list.length; z++){
+      if(periodStart(list[z].period) >= m){ next = list[z]; break; }
+    }
+    var nm = document.getElementById('stuNextName');
+    var mt = document.getElementById('stuNextMeta');
+    var cd = document.getElementById('stuNextCd');
+    if(next){
+      nm.textContent = next.name || '';
+      mt.textContent = (next.classroom || '—') + ' · ' + (next.teacher || '—') + ' · 第' + next.period + '节';
+      var wait = periodStart(next.period) - m;
+      cd.textContent = wait <= 0 ? '就是现在 · 快去教室' :
+                       (wait < 60 ? wait + ' 分钟后上课' :
+                        Math.floor(wait / 60) + ' 小时 ' + (wait % 60) + ' 分钟后上课');
+    } else {
+      nm.textContent = '今天的课都结束了';
+      mt.textContent = '可以去图书馆或体育馆';
+      cd.textContent = '';
+    }
+  }
+
+  (function(){
+    var btn = document.getElementById('stuRouteClear');
+    if(btn) btn.onclick = function(){ clearNav(); };
+  })();
+
+  // 面板收起 / 展开
+  (function(){
+    var fold = document.getElementById('stuFold');
+    var chip = document.getElementById('stuChip');
+    if(fold) fold.onclick = function(){ document.body.classList.add('stu-folded'); };
+    if(chip) chip.onclick = function(){ document.body.classList.remove('stu-folded'); };
+  })();
+
+  // 快捷地点点击
+  (function(){
+    var box = document.getElementById('stuQuick');
+    if(!box) return;
+    var bs = box.querySelectorAll('button');
+    for(var i = 0; i < bs.length; i++){
+      bs[i].onclick = function(){
+        var b = this.dataset.b;
+        drawNav(lastFrom || '校门', b);
+        gotoBuilding(b);
+      };
+    }
+  })();
+
+  function updateTimeBar(){
+    var now = new Date();
+    var m = (timeScrub == null) ? timeMinutes() : timeScrub;
+    var hh = Math.floor(m / 60), mm = m % 60;
+    tbClock.textContent = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+    var per = periodOfMinutes(m);
+    var day = realDay();
+    var state = per ? '上课中' : (m < 480 ? '首节前' : (m >= 1240 ? '今日课程已结束' : '课间'));
+    tbLabel.textContent = '周' + DAY_CN[day] + (per ? ' 第' + per + '节 · ' + state : ' · ' + state);
+    tbDate.textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() +
+                         '日 · ' + (timeScrub == null ? '实时' : '回放');
+    tbLive.classList.toggle('on', timeScrub == null);
+    tbLive.textContent = timeScrub == null ? '实时' : '回到实时';
+    if(timeScrub == null) tbSlider.value = m;
+    buildTimeStrip(day);
+    var hm = computeHeatFor(heatDay, heatPeriod);
+    var total = 0;
+    for(var k in hm){ total += hm[k].courses.length; }
+    tbOcc.textContent = '本节 ' + total + ' 门 · ' + Object.keys(hm).length + ' 栋';
+    var s = applySolar(false);
+    if(s) tbDate.textContent += ' · 太阳 ' + Math.round(s.deg) + '°';
+    if(viewerRole === 'student' && now.getSeconds() === 0) renderStudentPanel();
+  }
+
+  function onTimeScrub(){
+    var v = Number(tbSlider.value);
+    timeScrub = v;
+    var per = periodOfMinutes(v) || heatPeriod;
+    if(viewerRole !== 'student' && !heatOn) setHeatMode(true);
+    applyHeatSelection(realDay(), per);
+    updateTimeBar();
+  }
+  function backToLiveTime(){
+    timeScrub = null;
+    sunFollow = true;
+    autoFollow = true;
+    updateLiveBadge();
+    try{ window.parent.postMessage({type:'zhixue-heat-follow'}, '*'); }catch(e){}
+    updateTimeBar();
+  }
+  if(tbSlider && !tbSlider.dataset.bound){
+    tbSlider.dataset.bound = '1';
+    tbSlider.addEventListener('input', onTimeScrub);
+  }
+  if(tbLive && !tbLive.dataset.bound){
+    tbLive.dataset.bound = '1';
+    tbLive.addEventListener('click', backToLiveTime);
+  }
+  setInterval(updateTimeBar, 1000);
+  updateTimeBar();
+
+  /** 手动选择时段：暂停自动跟随，并通知父页面同步 */
+  function applyHeatSelection(day, per){
+    heatDay = day;
+    heatPeriod = per;
+    autoFollow = false;
+    liveSlot = {day:day, period:per, state:'manual', label:'手动 · 周' + DAY_CN[day] + ' 第' + per + '节', isWeekend:day >= 6};
+    syncHeatControls();
+    updateLiveBadge();
+    refreshHeat();
+    try{ window.parent.postMessage({type:'zhixue-heat-select', day:day, period:per}, '*'); }catch(e){}
+  }
+  /** 实时/手动徽标 + 回到当前按钮 */
+  function updateLiveBadge(){
+    var badge = document.getElementById('heatLiveTxt');
+    var label = document.getElementById('heatLiveLabel');
+    var btn = document.getElementById('heatNowBtn');
+    if(badge){
+      badge.textContent = autoFollow ? '实时' : '手动';
+      badge.classList.toggle('manual', !autoFollow);
+    }
+    if(label) label.textContent = liveSlot ? liveSlot.label : ('周' + DAY_CN[heatDay] + ' ' + heatPeriod + ' 节');
+    if(btn) btn.classList.toggle('show', !autoFollow);
+  }
+  function syncHeatControls(){
+    var days = document.querySelectorAll('#heatDays button');
+    for(var i=0;i<days.length;i++) days[i].classList.toggle('on', Number(days[i].dataset.day) === heatDay);
+    var pers = document.querySelectorAll('#heatPers button');
+    for(var i=0;i<pers.length;i++) pers[i].classList.toggle('on', pers[i].dataset.per === heatPeriod);
+  }
+
   // 接收父窗口（选课系统课表页）传来的课程数据
   window.addEventListener('message', function(ev){
     if(!ev.data) return;
+    // 只接受父窗口消息，避免其他 iframe/扩展误触发
+    if(ev.source && ev.source !== window.parent) return;
     if(ev.data.type === 'zhixue-courses'){
+      viewerRole = ev.data.role || '';
+      applyRole();
       courseItems = ev.data.items || [];
       rebuildCourseIndex();
+      renderStudentPanel();
       // 调试探针：暴露课程数与聚合结果，便于父窗口/自动化验证
       window.__zhixueCourses = courseItems.length;
       window.__zhixueBuildings = Object.keys(courseByBuilding);
@@ -2079,6 +3635,39 @@
       for(var i=0;i<BUILDINGS.length;i++){
         if(BUILDINGS[i].n === name){ focusBuilding(i, true); break; }
       }
+    } else if(ev.data.type === 'zhixue-heat'){
+      // 全校课程热力数据（含人数/容量/实时节次），驱动数字孪生
+      heatCourses = ev.data.items || [];
+      if(typeof ev.data.loaded === 'boolean') heatLoaded = ev.data.loaded;
+      if(ev.data.updatedAt) heatUpdatedAt = ev.data.updatedAt;
+      if(typeof ev.data.autoFollow === 'boolean') autoFollow = ev.data.autoFollow;
+      if(ev.data.slot && ev.data.slot.day && ev.data.slot.period){
+        liveSlot = ev.data.slot;
+        heatDay = Number(liveSlot.day);
+        heatPeriod = liveSlot.period;
+      } else {
+        if(ev.data.day) heatDay = Number(ev.data.day);
+        if(ev.data.period) heatPeriod = ev.data.period;
+      }
+      syncHeatControls();
+      updateLiveBadge();
+      var meta = document.getElementById('heatMeta');
+      if(meta) meta.textContent = heatLoaded ? (heatCourses.length + ' 门课已接入') : '接入中…';
+      refreshHeat();
+    } else if(ev.data.type === 'zhixue-classrooms'){
+      classrooms = ev.data.items || [];
+      classroomsLoaded = ev.data.loaded !== false;
+      buildClassroomIndex();
+      if(selected >= 0) renderCourses(BUILDINGS[selected].n);
+      window.__zhixueLive = {
+        slot: liveSlot, autoFollow: autoFollow,
+        classrooms: classrooms.length, heatLoaded: heatLoaded, classroomsLoaded: classroomsLoaded
+      };
+      if(IND.active){ IND.dataDirty = true; indRefreshHud(); }
+    } else if(ev.data.type === 'zhixue-heat-mode'){
+      // 只切换模式，节次由 zhixue-heat 唯一承载（避免覆盖手动选择）
+      if(typeof ev.data.on === 'boolean') setHeatMode(ev.data.on);
+      if(typeof ev.data.big === 'boolean') setBigScreen(ev.data.big);
     }
   });
   // 反向通知父窗口沙盘已就绪
@@ -2094,8 +3683,14 @@
     var el = document.createElement('div');
     el.className = 'lbl ' + (cls || '');
     el.textContent = text;
+    var hc = null;
+    if(bid != null && bid >= 0){
+      hc = document.createElement('span');
+      hc.className = 'hc';
+      el.appendChild(hc);
+    }
     labelLayer.appendChild(el);
-    LABELS.push({el:el, pos:new THREE.Vector3(x, y, z), major: cls === 'major' || cls === 'land', bid:bid == null ? -1 : bid, land: cls === 'land'});
+    LABELS.push({el:el, hc:hc, pos:new THREE.Vector3(x, y, z), major: cls === 'major' || cls === 'land', bid:bid == null ? -1 : bid, land: cls === 'land'});
   }
 
   function buildLabels(){
@@ -2104,7 +3699,7 @@
       var cls = b.major ? 'major' : '';
       addLabel(b.n, o.group.position.x, o.h + 0.34, o.group.position.z, cls, i);
     }
-    addLabel('萃园 · 滴水潭 / 日月池', POOL.x - CX, 0.42, POOL.z - CZ, 'land');
+    addLabel('天鹅湖 · 萃园日月池', POOL.x - CX, 0.42, POOL.z - CZ, 'land');
     addLabel('田径场', TRACK.x - CX, 0.28, TRACK.z - CZ, 'land');
     addLabel('中心广场', PLAZA.x - CX, 0.55, PLAZA.z - CZ, 'land');
     addLabel('校门', GATE.x - CX, 0.85, GATE.z - CZ, 'land');
@@ -2140,6 +3735,8 @@
 
     for(var n=0;n<LABEL_ORDER.length;n++){
       var L = LABELS[LABEL_ORDER[n]];
+      // 无课的非 major 教学楼：隐藏标签（调密度）
+      if(L.noCourseHide){ L.el.style.display = 'none'; continue; }
       v3.copy(L.pos).project(camera);
       if(v3.z > 1){ L.el.style.display = 'none'; continue; }
       var x = (v3.x * 0.5 + 0.5) * W;
@@ -2181,22 +3778,30 @@
     var e = t;
     scene.background.copy(BG_NIGHT).lerp(BG_DAY, e);
     scene.fog.color.copy(BG_NIGHT).lerp(BG_DAY, e);
+    // 天空穹顶：夜深蓝 → 日通透蓝白；星空随白昼淡出
+    skyMat.uniforms.top.value.setHex(0x0a1220).lerp(new THREE.Color(0x84bde8), e);
+    skyMat.uniforms.bottom.value.setHex(0x1b2532).lerp(new THREE.Color(0xdfeef9), e);
+    skyMat.uniforms.night.value = 1 - e;
 
-    hemi.intensity = 0.14 + e * 0.42;
-    hemi.color.setHex(0x27364f).lerp(new THREE.Color(0xbfd6ee), e);
-    amb.intensity = 0.07 + e * 0.15;
+    hemi.intensity = 0.14 + e * 0.72;
+    hemi.color.setHex(0x27364f).lerp(new THREE.Color(0xd7e8f7), e);
+    amb.intensity = 0.07 + e * 0.38;
 
-    sun.intensity = 0.34 + e * 0.66;
-    sun.color.setHex(0x8fa9dc).lerp(new THREE.Color(0xfff4e4), e);
+    sun.intensity = 0.34 + e * 1.26;
+    sun.color.setHex(0x8fa9dc).lerp(new THREE.Color(0xfff6e6), e);
     rim.intensity = 0.30 * (1 - e);
     lamp.intensity = 2.0 * (1 - e);
 
-    var expo = 1.04 - e * 0.02;
+    var expo = 1.04 + e * 0.14;
     renderer.toneMappingExposure = expo;
     if(tonePass && tonePass.uniforms.exposure) tonePass.uniforms.exposure.value = expo;
 
-    groundTop.color.setHex(0x2f4230).lerp(new THREE.Color(0x2d4a35), e);
-    matWater.color.setHex(0x11425a).lerp(new THREE.Color(0x3d87a4), e);
+    // 日间减弱暗角，夜间保留氛围压暗
+    var vig = document.getElementById('vignette');
+    if(vig) vig.style.opacity = String(1 - e * 0.55);
+
+    groundTop.color.setHex(0x2f4230).lerp(new THREE.Color(0x5fa05a), e);
+    matWater.color.setHex(0x11425a).lerp(new THREE.Color(0x5aa7c8), e);
 
     var baseEm = 1.72 * (1 - e) + 0.06 * e;
     curBaseEm = baseEm;
@@ -2213,10 +3818,18 @@
   function refreshGlow(){
     for(var i=0;i<BUILDING_OBJ.length;i++){
       var o = BUILDING_OBJ[i];
-      o.glow = (i === hovered ? 0.30 : 0) + (i === selected ? 0.60 : 0);
+      o.glow = (i === hovered ? 0.30 : 0) + (i === selected ? 0.90 : 0);
       var v = curBaseEm + o.glow;
       o.mats[0].emissiveIntensity = v;
       o.mats[1].emissiveIntensity = v;
+      // 选中楼体 emissive 偏暖橙，一眼可辨
+      if(i === selected){
+        o.mats[0].emissive.setHex(0xff8a3c);
+        o.mats[1].emissive.setHex(0xff8a3c);
+      } else {
+        o.mats[0].emissive.setHex(0xffc98c);
+        o.mats[1].emissive.setHex(0xffc98c);
+      }
     }
   }
 
@@ -2227,9 +3840,34 @@
   var btnLbl = document.getElementById('btnLbl');
   var btnTop = document.getElementById('btnTop');
   var btnReset = document.getElementById('btnReset');
+  var btnHeat = document.getElementById('btnHeat');
+  var btnScreen = document.getElementById('btnScreen');
   var btnShot = document.getElementById('btnShot');
 
+  function setHeatMode(on){
+    heatOn = !!on;
+    document.body.classList.toggle('heat', heatOn);
+    btnHeat.classList.toggle('on', heatOn);
+    refreshHeat();
+  }
+  function setBigScreen(on){
+    heatBig = !!on;
+    document.body.classList.toggle('big', heatBig);
+    btnScreen.classList.toggle('on', heatBig);
+    if(heatBig && !heatOn) setHeatMode(true);
+    refreshHeat();
+  }
+  btnHeat.addEventListener('click', function(){ setHeatMode(!heatOn); });
+  btnScreen.addEventListener('click', function(){ setBigScreen(!heatBig); });
+  // 大屏返回：还原沙盘视图，并通知外层页面退出全屏孪生模式
+  document.getElementById('bigBack').addEventListener('click', function(){
+    setBigScreen(false);
+    setHeatMode(false);
+    try{ window.parent.postMessage({type:'campus3d-exit-twin'}, '*'); }catch(e){}
+  });
+
   btnEnv.addEventListener('click', function(){
+    sunFollow = false;
     isDay = !isDay;
     envGoal = isDay ? 1 : 0;
     btnEnv.classList.toggle('on', !isDay);
@@ -2261,9 +3899,11 @@
     flyTo(new THREE.Vector3(0, 0.5, 0), 27, 0.95, 0.55);
   });
   btnShot.addEventListener('click', function(){
-    if(usePost) composer.render(); else renderer.render(scene, camera);
+    if(IND.active) renderer.render(IND.scene, IND.camera);
+    else if(usePost) composer.render();
+    else renderer.render(scene, camera);
     var a = document.createElement('a');
-    a.download = '华厦学院-校园沙盘.png';
+    a.download = IND.active ? (IND.name + '-室内漫游.png') : '华厦学院-校园沙盘.png';
     a.href = renderer.domElement.toDataURL('image/png');
     a.click();
   });
@@ -2284,6 +3924,7 @@
   });
 
   document.addEventListener('keydown', function(ev){
+    if(IND.active) return;
     var k = ev.key.toLowerCase();
     if(k === 'r'){ btnReset.click(); }
     else if(k === 'l'){ btnLbl.click(); }
@@ -2371,6 +4012,7 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    if(IND.camera){ IND.camera.aspect = w / h; IND.camera.updateProjectionMatrix(); }
     if(composer) composer.setSize(w, h);
     if(fxaaPass){
       var pr2 = renderer.getPixelRatio();
@@ -2382,6 +4024,15 @@
   function animate(){
     requestAnimationFrame(animate);
     var dt = Math.min(clock.getDelta(), 0.05);
+
+    if(IND.active){
+      indMove(dt);
+      indAim();
+      renderer.render(IND.scene, IND.camera);
+      return;
+    }
+
+    animateNav(dt);
 
     if(autoRotate && !drag) goal.theta += dt * 0.10;
 
@@ -2395,6 +4046,18 @@
     var sp = new THREE.Spherical(cam.radius, cam.phi, cam.theta);
     camera.position.setFromSpherical(sp).add(cam.target);
     camera.lookAt(cam.target);
+    // 天空穹顶跟随相机，永远包裹视点
+    skyDome.position.copy(camera.position);
+
+    // 水面波纹缓动
+    waterNormalTex.offset.x += dt * 0.014;
+    waterNormalTex.offset.y += dt * 0.009;
+    // 黑天鹅轻微浮沉与转向
+    for(var si=0; si<swans.length; si++){
+      var sw = swans[si];
+      sw.position.y = sw.userData.baseY + Math.sin(performance.now()*0.0012 + si*1.7)*0.012;
+      sw.rotation.y = sw.userData.baseRot + Math.sin(performance.now()*0.0004 + si)*0.12;
+    }
 
     // 昼夜过渡
     if(Math.abs(envT - envGoal) > 0.001){
@@ -2420,6 +4083,1036 @@
     else renderer.render(scene, camera);
   }
 
+  /* ═══════════════ 18. 第一人称室内漫游 ═══════════════ */
+  var IND_OPT = {
+    corridorW:2.6, wallT:0.18, ceilH:3.4,
+    roomW:8.6, roomD:7.0, doorW:1.15, doorH:2.15,
+    eye:1.66, radius:0.30, walkSpeed:2.7, runSpeed:4.6,
+    sens:0.0021, pitchMax:1.30
+  };
+  var IND = {
+    active:false, buildingIdx:-1, name:'', floor:1, floors:[], layout:null,
+    scene:null, camera:null, floorGroup:null, assets:null,
+    walk:[], doors:[], rooms:[], doorMeshes:[],
+    pos:new THREE.Vector3(), yaw:-Math.PI/2, pitch:0,
+    keys:{}, locked:false, dragLook:null,
+    inRoomKey:'', aimTarget:null, nearStairs:0, promptText:'',
+    lastLockAt:0, fading:false, dataDirty:false,
+    savedEnc:null, savedTone:null, savedExp:1, savedLabels:true, prevSelected:-1,
+    mats:[], geos:[], ray:new THREE.Raycaster()
+  };
+  var IND_V = new THREE.Vector3();
+  var IND_DIR = new THREE.Vector3();
+  var IND_RIGHT = new THREE.Vector3();
+  var IND_UP = new THREE.Vector3(0, 1, 0);
+  var IND_CENTER = new THREE.Vector2(0, 0);
+
+  function indShortRoom(rec){
+    if(!rec) return '';
+    return String(rec.roomNo || rec.key || '').split('-').pop();
+  }
+  function indFloorNoOf(raw){
+    var s = String(raw || '');
+    var m = s.match(/-(\d{3,4})$/);
+    if(!m) m = s.match(/(\d{3,4})/);
+    if(!m) return 0;
+    return Math.floor(parseInt(m[1], 10) / 100);
+  }
+  function indFloorsFor(bIdx){
+    var b = BUILDINGS[bIdx];
+    var list = classroomByBuilding[b.n] || [];
+    var maxData = 0;
+    for(var i=0;i<list.length;i++){
+      var f = Number(list[i].floorNo) || indFloorNoOf(list[i].roomKey || list[i].roomNo);
+      if(f > maxData) maxData = f;
+    }
+    var maxF = Math.min(Math.max(Number(b.f) || 1, maxData), 16);
+    var out = [];
+    for(var n=1;n<=maxF;n++) out.push(n);
+    return out;
+  }
+  function indRoomsFor(name, floor){
+    var list = classroomByBuilding[name] || [];
+    var out = [];
+    for(var i=0;i<list.length;i++){
+      var r = list[i];
+      var f = Number(r.floorNo) || indFloorNoOf(r.roomKey || r.roomNo);
+      if(f !== floor) continue;
+      out.push({
+        key:r.roomKey || r.roomNo || '', roomNo:r.roomNo || r.roomKey || '',
+        name:r.name || '', capacity:Number(r.capacity) || 0,
+        type:r.type || '教室', status:r.status || '正常', floorNo:f, placeholder:false
+      });
+    }
+    out.sort(function(a,b){ return String(a.roomNo).localeCompare(String(b.roomNo), 'zh-CN', {numeric:true}); });
+    return out;
+  }
+  function indOccupancy(roomKey){ return indOccupancyAt(roomKey, heatDay, heatPeriod); }
+  function indOccupancyAt(roomKey, day, period){
+    if(!roomKey) return null;
+    for(var i=0;i<heatCourses.length;i++){
+      var c = heatCourses[i];
+      var keys = (c.roomKeys && c.roomKeys.length) ? c.roomKeys : (c.location ? localRoomKeys(c.location) : []);
+      if(keys.indexOf(roomKey) < 0) continue;
+      // 只认指定时段的课，避免把周一 08:00 的课显示成“此刻上课中”
+      var slots = parseHeatSlots(c);
+      for(var s=0;s<slots.length;s++){
+        if(slots[s].day === day && slots[s].period === period) return c;
+      }
+    }
+    return null;
+  }
+
+  function indTex(kind){
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    if(kind === 'tile'){
+      g.fillStyle = '#b8b2a7';
+      g.fillRect(0,0,256,256);
+      g.strokeStyle = 'rgba(88,84,78,.38)';
+      g.lineWidth = 3;
+      for(var i=0;i<=4;i++){
+        g.beginPath(); g.moveTo(i*64,0); g.lineTo(i*64,256); g.stroke();
+        g.beginPath(); g.moveTo(0,i*64); g.lineTo(256,i*64); g.stroke();
+      }
+      g.fillStyle = 'rgba(255,255,255,.07)';
+      for(var x=0;x<4;x++) for(var y=0;y<4;y++) g.fillRect(x*64+2,y*64+2,60,28);
+    } else if(kind === 'wood'){
+      g.fillStyle = '#c8a97c';
+      g.fillRect(0,0,256,256);
+      for(var y2=0;y2<256;y2+=32){
+        g.strokeStyle = 'rgba(120,90,55,.32)';
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(0,y2); g.lineTo(256,y2); g.stroke();
+      }
+    } else {
+      var gr = g.createLinearGradient(0,0,0,256);
+      gr.addColorStop(0,'#8fd0ff');
+      gr.addColorStop(.62,'#d9ecfa');
+      gr.addColorStop(1,'#f3f1e8');
+      g.fillStyle = gr;
+      g.fillRect(0,0,256,256);
+      g.fillStyle = 'rgba(255,255,255,.5)';
+      for(var k=0;k<5;k++){
+        g.beginPath(); g.ellipse(30+k*48, 46+(k%2)*24, 26, 11, 0, 0, Math.PI*2); g.fill();
+      }
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+  function indAssets(){
+    if(IND.assets) return IND.assets;
+    var A = {};
+    A.box = new THREE.BoxGeometry(1,1,1);
+    A.deskGeo = new THREE.BoxGeometry(0.72,0.06,0.5);
+    A.legGeo = new THREE.BoxGeometry(0.06,0.72,0.06);
+    A.seatGeo = new THREE.BoxGeometry(0.42,0.05,0.42);
+    A.backGeo = new THREE.BoxGeometry(0.4, 0.3, 0.04);
+    A.tileTex = indTex('tile');
+    A.woodTex = indTex('wood');
+    A.skyTex = indTex('sky');
+    A.wall = new THREE.MeshStandardMaterial({color:0xe4ded4, roughness:0.92, metalness:0.02});
+    A.floor = new THREE.MeshStandardMaterial({map:A.tileTex, color:0xffffff, roughness:0.86});
+    A.roomFloor = new THREE.MeshStandardMaterial({map:A.woodTex, color:0xffffff, roughness:0.8});
+    A.ceil = new THREE.MeshStandardMaterial({color:0xf1ede6, roughness:0.95});
+    A.wainscot = new THREE.MeshStandardMaterial({color:0x7b7063, roughness:0.82});
+    A.skirting = new THREE.MeshStandardMaterial({color:0x4e4841, roughness:0.8});
+    A.door = new THREE.MeshStandardMaterial({color:0xb98a5a, roughness:0.7});
+    A.frame = new THREE.MeshStandardMaterial({color:0x6b5a45, roughness:0.8});
+    A.board = new THREE.MeshStandardMaterial({color:0x1f3a2e, roughness:0.9});
+    A.desk = new THREE.MeshStandardMaterial({color:0xd9c9a8, roughness:0.75});
+    A.chair = new THREE.MeshStandardMaterial({color:0x8a6a48, roughness:0.82});
+    A.window = new THREE.MeshBasicMaterial({map:A.skyTex});
+    A.light = new THREE.MeshBasicMaterial({color:0xfff4d6});
+    A.metal = new THREE.MeshStandardMaterial({color:0x9aa3ad, roughness:0.4, metalness:0.6});
+    A.plantPot = new THREE.MeshStandardMaterial({color:0x3f4245, roughness:0.9});
+    A.plant = new THREE.MeshStandardMaterial({color:0x3f7d46, roughness:0.9});
+    A.red = new THREE.MeshStandardMaterial({color:0xb53a2f, roughness:0.72});
+    A.screen = new THREE.MeshStandardMaterial({color:0xf2f0e8, roughness:0.95});
+    A.shadowGeo = new THREE.PlaneGeometry(0.86, 0.68);
+    var sc = document.createElement('canvas');
+    sc.width = sc.height = 64;
+    var sg = sc.getContext('2d');
+    var srg = sg.createRadialGradient(32,32,4,32,32,30);
+    srg.addColorStop(0,'rgba(0,0,0,.30)');
+    srg.addColorStop(1,'rgba(0,0,0,0)');
+    sg.fillStyle = srg;
+    sg.fillRect(0,0,64,64);
+    A.shadowMat = new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc), transparent:true, depthWrite:false});
+    if(ENV_TEX){
+      A.wall.envMap = ENV_TEX; A.wall.envMapIntensity = 0.15;
+      A.floor.envMap = ENV_TEX; A.floor.envMapIntensity = 0.12;
+    }
+    IND.assets = A;
+    return A;
+  }
+  function indDisposeAssets(){
+    var A = IND.assets;
+    if(!A) return;
+    for(var k in A){
+      var v = A[k];
+      if(v && v.map) v.map.dispose();
+      if(v && v.dispose) v.dispose();
+    }
+    IND.assets = null;
+  }
+  function indDisposeFloor(){
+    if(IND.geos.length){
+      for(var g=0;g<IND.geos.length;g++) IND.geos[g].dispose();
+      IND.geos = [];
+    }
+    if(IND.mats.length){
+      for(var i=0;i<IND.mats.length;i++){
+        if(IND.mats[i].map) IND.mats[i].map.dispose();
+        IND.mats[i].dispose();
+      }
+      IND.mats = [];
+    }
+    if(IND.floorGroup){
+      IND.floorGroup.traverse(function(o){
+        if(o.isInstancedMesh && o.dispose) o.dispose();
+      });
+      if(IND.scene) IND.scene.remove(IND.floorGroup);
+      IND.floorGroup = null;
+    }
+    IND.walk = [];
+    IND.doors = [];
+    IND.rooms = [];
+    IND.doorMeshes = [];
+  }
+  function indBox(w,h,d,mat,x,y,z){
+    var m = new THREE.Mesh(IND.assets.box, mat);
+    m.scale.set(w,h,d);
+    m.position.set(x,y,z);
+    return m;
+  }
+  function indSign(text){
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 96;
+    var g = c.getContext('2d');
+    g.fillStyle = '#2a241c';
+    g.fillRect(0,0,256,96);
+    g.strokeStyle = '#7a6a52';
+    g.lineWidth = 4;
+    g.strokeRect(2,2,252,92);
+    g.fillStyle = '#f3e6cc';
+    g.font = '600 46px "Microsoft YaHei", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 128, 52);
+    var tex = new THREE.CanvasTexture(c);
+    var mat = new THREE.MeshBasicMaterial({map:tex});
+    IND.mats.push(mat);
+    return mat;
+  }
+  /** 走廊导视牌：深蓝底白字 */
+  function indSignDark(text){
+    var c = document.createElement('canvas');
+    c.width = 384; c.height = 80;
+    var g = c.getContext('2d');
+    g.fillStyle = '#1c2a33';
+    g.fillRect(0,0,384,80);
+    g.strokeStyle = '#3f5d6b';
+    g.lineWidth = 3;
+    g.strokeRect(2,2,380,76);
+    g.fillStyle = '#e8f1f5';
+    g.font = '600 32px "Microsoft YaHei", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 192, 42);
+    var tex = new THREE.CanvasTexture(c);
+    var mat = new THREE.MeshBasicMaterial({map:tex});
+    IND.mats.push(mat);
+    return mat;
+  }
+  function indPlant(x, z){
+    var A = IND.assets;
+    IND.floorGroup.add(indBox(0.42, 0.46, 0.42, A.plantPot, x, 0.23, z));
+    var g1 = new THREE.SphereGeometry(0.32, 10, 8);
+    var s1 = new THREE.Mesh(g1, A.plant);
+    s1.position.set(x, 0.72, z);
+    IND.geos.push(g1);
+    IND.floorGroup.add(s1);
+    var g2 = new THREE.SphereGeometry(0.22, 10, 8);
+    var s2 = new THREE.Mesh(g2, A.plant);
+    s2.position.set(x + 0.12, 0.98, z - 0.08);
+    IND.geos.push(g2);
+    IND.floorGroup.add(s2);
+  }
+  /** 门牌/楼梯牌：PlaneGeometry 需按层释放，单独登记到 IND.geos */
+  function indPlate(w, h, mat, x, y, z, rotY){
+    var geo = new THREE.PlaneGeometry(w, h);
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    if(rotY) mesh.rotation.y = rotY;
+    IND.geos.push(geo);
+    return mesh;
+  }
+
+  function indLayout(realRooms, b){
+    var perSide = Math.max(3, Math.min(6, Math.ceil(Math.max(realRooms.length, 1) / 2)));
+    var L = perSide * (IND_OPT.roomW + 0.4) + 6;
+    var cz = IND_OPT.corridorW / 2;
+    var wallZ = cz + IND_OPT.wallT;
+    var roomD = Math.max(6, Math.min(8, (Number(b.d) || 0.8) * M_PER_UNIT / 2 - 1.3)) || 7;
+    var startX = -L/2 + 3 + IND_OPT.roomW/2;
+    var buckets = {'-1':[], '1':[]};
+    for(var i=0;i<realRooms.length;i++){
+      var side = (i % 2 === 0) ? -1 : 1;
+      if(buckets[String(side)].length >= perSide) side = -side;
+      if(buckets[String(side)].length < perSide) buckets[String(side)].push(realRooms[i]);
+    }
+    var rooms = [];
+    ['-1','1'].forEach(function(key){
+      var side = Number(key);
+      var arr = buckets[key].slice();
+      while(arr.length < perSide) arr.push(null);
+      for(var idx=0; idx<arr.length; idx++){
+        var r = arr[idx] || {placeholder:true, key:'ph-'+side+'-'+idx, roomNo:'设备间', name:'设备间', capacity:0, type:'设备间', status:'锁定', floorNo:0};
+        r.side = side;
+        r.x = startX + idx * (IND_OPT.roomW + 0.4);
+        r.roomD = roomD;
+        r.rect = {
+          x1:r.x - IND_OPT.roomW/2 + 0.2, x2:r.x + IND_OPT.roomW/2 - 0.2,
+          z1: side < 0 ? -(wallZ + roomD) + 0.2 : wallZ + 0.2,
+          z2: side < 0 ? -wallZ - 0.2 : wallZ + roomD - 0.2
+        };
+        r.center = {x:r.x, z: side < 0 ? -(wallZ + roomD/2) : (wallZ + roomD/2)};
+        r.door = {
+          x:r.x, side:side,
+          rect:{
+            x1:r.x - IND_OPT.doorW/2, x2:r.x + IND_OPT.doorW/2,
+            z1: side < 0 ? -(wallZ + 1.2) : cz - 0.8,
+            z2: side < 0 ? -cz + 0.8 : wallZ + 1.2
+          }
+        };
+        rooms.push(r);
+      }
+    });
+    return {rooms:rooms, L:L, corridorHalf:cz, wallZ:wallZ, roomD:roomD, perSide:perSide};
+  }
+
+  function indBuildFloor(f){
+    var b = BUILDINGS[IND.buildingIdx];
+    indDisposeFloor();
+    IND.floor = f;
+    IND.inRoomKey = '';
+    IND.aimTarget = null;
+    IND.nearStairs = 0;
+    var real = indRoomsFor(IND.name, f);
+    var layout = indLayout(real, b);
+    IND.layout = layout;
+    IND.rooms = layout.rooms;
+    IND.floorGroup = new THREE.Group();
+    IND.scene.add(IND.floorGroup);
+    IND.walk = [{x1:-layout.L/2 + 0.6, x2:layout.L/2 - 0.6, z1:-layout.corridorHalf, z2:layout.corridorHalf}];
+    for(var i=0;i<layout.rooms.length;i++){
+      var r = layout.rooms[i];
+      IND.walk.push(r.rect);
+      if(!r.placeholder) IND.walk.push(r.door.rect);
+    }
+    indBuildCorridorShell(layout);
+    for(var j=0;j<layout.rooms.length;j++) indBuildRoom(layout.rooms[j], layout);
+    indBuildStairs(layout);
+    // 走廊暖色点光，形成明暗层次
+    var pl1 = new THREE.PointLight(0xffe2c0, 0.55, 20, 2);
+    pl1.position.set(-layout.L/4, 2.9, 0);
+    var pl2 = new THREE.PointLight(0xffe2c0, 0.55, 20, 2);
+    pl2.position.set(layout.L/4, 2.9, 0);
+    IND.floorGroup.add(pl1);
+    IND.floorGroup.add(pl2);
+    IND.yaw = -Math.PI/2;
+    IND.pitch = 0;
+    IND.intro = {t:0, dur:0.75, fromX:-layout.L/2 + 1.2, toX:-layout.L/2 + 2.4};
+    indSetPose(IND.intro.fromX, 0, IND.yaw, 0);
+    indRefreshHud();
+    indUpdatePrompt();
+  }
+  function indBuildCorridorShell(layout){
+    var A = IND.assets;
+    var totalZ = (layout.wallZ + layout.roomD) * 2 + 1.2;
+    if(A.tileTex) A.tileTex.repeat.set(Math.max(2, layout.L / 2.2), Math.max(2, totalZ / 2.2));
+    IND.floorGroup.add(indBox(layout.L + 1.2, 0.06, totalZ, A.floor, 0, -0.03, 0));
+    IND.floorGroup.add(indBox(layout.L + 1.2, 0.06, totalZ, A.ceil, 0, IND_OPT.ceilH + 0.03, 0));
+    // 吊顶边线
+    var edgeZ = layout.corridorHalf - 0.22;
+    IND.floorGroup.add(indBox(layout.L - 0.5, 0.07, 0.34, A.ceil, 0, IND_OPT.ceilH - 0.03, -edgeZ));
+    IND.floorGroup.add(indBox(layout.L - 0.5, 0.07, 0.34, A.ceil, 0, IND_OPT.ceilH - 0.03, edgeZ));
+    indBuildWallSide(-1, layout);
+    indBuildWallSide(1, layout);
+    IND.floorGroup.add(indBox(0.2, IND_OPT.ceilH, totalZ, A.wall, -layout.L/2, IND_OPT.ceilH/2, 0));
+    IND.floorGroup.add(indBox(0.2, IND_OPT.ceilH, totalZ, A.wall, layout.L/2, IND_OPT.ceilH/2, 0));
+    // 吸顶灯盘（金属边框 + 暖光面板）
+    for(var x=-layout.L/2 + 2; x<layout.L/2 - 1; x+=3.6){
+      IND.floorGroup.add(indBox(1.25, 0.05, 0.3, A.metal, x, IND_OPT.ceilH - 0.05, 0));
+      IND.floorGroup.add(indBox(1.12, 0.03, 0.2, A.light, x, IND_OPT.ceilH - 0.08, 0));
+    }
+    // 入口地垫与楼名立牌
+    IND.floorGroup.add(indBox(2.4, 0.02, 1.5, A.wainscot, -layout.L/2 + 2.6, 0.012, 0));
+    IND.floorGroup.add(indPlate(1.7, 0.5, indSignDark(IND.name + ' · ' + IND.floor + 'F'), -layout.L/2 + 2.4, 2.25, -layout.corridorHalf + 0.02, 0));
+    // 绿植与消防栓
+    indPlant(-layout.L/2 + 1.0, -layout.corridorHalf + 0.55);
+    indPlant(layout.L/2 - 1.0, layout.corridorHalf - 0.55);
+    IND.floorGroup.add(indBox(0.5, 0.75, 0.16, A.red, -layout.L/2 + 5.0, 0.55, -layout.corridorHalf + 0.09));
+    IND.floorGroup.add(indBox(0.34, 0.4, 0.03, A.light, -layout.L/2 + 5.0, 0.62, -layout.corridorHalf + 0.18));
+    // 公告栏 / 长椅 / 垃圾桶
+    var bz = -layout.corridorHalf + 0.035;
+    IND.floorGroup.add(indBox(1.8, 1.2, 0.06, A.frame, -layout.L/2 + 9.0, 1.55, bz));
+    IND.floorGroup.add(indBox(1.66, 1.06, 0.02, A.screen, -layout.L/2 + 9.0, 1.55, bz + 0.04));
+    IND.floorGroup.add(indBox(1.7, 0.08, 0.42, A.desk, layout.L/2 - 5.0, 0.45, layout.corridorHalf - 0.35));
+    IND.floorGroup.add(indBox(0.08, 0.42, 0.36, A.skirting, layout.L/2 - 5.7, 0.21, layout.corridorHalf - 0.35));
+    IND.floorGroup.add(indBox(0.08, 0.42, 0.36, A.skirting, layout.L/2 - 4.3, 0.21, layout.corridorHalf - 0.35));
+    IND.floorGroup.add(indBox(0.34, 0.62, 0.34, A.metal, layout.L/2 - 2.0, 0.31, layout.corridorHalf - 0.35));
+  }
+  function indBuildWallSide(side, layout){
+    var A = IND.assets;
+    var z = side < 0 ? -(layout.corridorHalf + IND_OPT.wallT/2) : (layout.corridorHalf + IND_OPT.wallT/2);
+    var zIn = side < 0 ? -(layout.corridorHalf - 0.012) : (layout.corridorHalf - 0.012);
+    var cuts = [];
+    for(var i=0;i<layout.rooms.length;i++){
+      var r = layout.rooms[i];
+      if(r.side === side) cuts.push([r.x - IND_OPT.doorW/2, r.x + IND_OPT.doorW/2]);
+    }
+    cuts.sort(function(a,b){ return a[0] - b[0]; });
+    var cursor = -layout.L/2;
+    for(var c=0;c<cuts.length;c++){
+      var a = cuts[c][0], b = cuts[c][1];
+      if(a > cursor){
+        var segW = a - cursor, segX = (cursor + a)/2;
+        IND.floorGroup.add(indBox(segW, IND_OPT.ceilH, IND_OPT.wallT, A.wall, segX, IND_OPT.ceilH/2, z));
+        IND.floorGroup.add(indBox(segW, 0.92, 0.03, A.wainscot, segX, 0.46, zIn));
+        IND.floorGroup.add(indBox(segW, 0.1, 0.045, A.skirting, segX, 0.05, zIn));
+      }
+      IND.floorGroup.add(indBox(IND_OPT.doorW, IND_OPT.ceilH - IND_OPT.doorH, IND_OPT.wallT, A.wall,
+        (a + b)/2, IND_OPT.doorH + (IND_OPT.ceilH - IND_OPT.doorH)/2, z));
+      cursor = Math.max(cursor, b);
+    }
+    if(cursor < layout.L/2){
+      var lastW = layout.L/2 - cursor, lastX = (cursor + layout.L/2)/2;
+      IND.floorGroup.add(indBox(lastW, IND_OPT.ceilH, IND_OPT.wallT, A.wall, lastX, IND_OPT.ceilH/2, z));
+      IND.floorGroup.add(indBox(lastW, 0.92, 0.03, A.wainscot, lastX, 0.46, zIn));
+      IND.floorGroup.add(indBox(lastW, 0.1, 0.045, A.skirting, lastX, 0.05, zIn));
+    }
+  }
+  function indBuildStairs(layout){
+    var A = IND.assets;
+    var x = layout.L/2 - 0.4;
+    IND.floorGroup.add(indBox(0.1, 2.35, 1.04, A.metal, x, 1.175, -0.58));
+    IND.floorGroup.add(indBox(0.1, 2.35, 1.04, A.metal, x, 1.175, 0.58));
+    IND.floorGroup.add(indBox(0.12, 0.06, 2.3, A.skirting, x, 2.38, 0));
+    IND.floorGroup.add(indBox(0.08, 0.5, 0.16, A.skirting, x - 0.06, 1.35, 1.0));
+    IND.floorGroup.add(indBox(0.02, 0.05, 0.05, A.light, x - 0.1, 1.46, 1.0));
+    var sign1 = indPlate(1.0, 0.3, indSign(IND.floor + 'F 楼梯 / 电梯'), x - 0.08, 2.68, 0, -Math.PI/2);
+    IND.floorGroup.add(sign1);
+    var sign2 = indPlate(1.0, 0.3, indSign(IND.floor + 'F 楼梯'), -layout.L/2 + 0.12, 2.68, 0, Math.PI/2);
+    IND.floorGroup.add(sign2);
+  }
+  function indBuildDoor(rec, open){
+    var A = IND.assets;
+    var cz = IND.layout.corridorHalf;
+    var zWall = rec.side < 0 ? -(cz + IND_OPT.wallT/2) : (cz + IND_OPT.wallT/2);
+    var w = IND_OPT.doorW, h = IND_OPT.doorH, t = 0.05;
+    IND.floorGroup.add(indBox(0.08, h, IND_OPT.wallT + 0.04, A.frame, rec.x - w/2, h/2, zWall));
+    IND.floorGroup.add(indBox(0.08, h, IND_OPT.wallT + 0.04, A.frame, rec.x + w/2, h/2, zWall));
+    IND.floorGroup.add(indBox(w + 0.16, 0.08, IND_OPT.wallT + 0.04, A.frame, rec.x, h + 0.04, zWall));
+    var pivot = new THREE.Group();
+    pivot.position.set(rec.x - w/2, 0, zWall);
+    var panel = indBox(w * 0.94, h - 0.05, t, A.door, w/2, (h - 0.05)/2, 0);
+    pivot.add(panel);
+    var handle = indBox(0.04, 0.04, 0.14, A.metal, w * 0.86, 1.05, rec.side < 0 ? 0.06 : -0.06);
+    pivot.add(handle);
+    pivot.rotation.y = open ? (rec.side < 0 ? 1.12 : -1.12) : 0;
+    IND.floorGroup.add(pivot);
+    var sign = indPlate(0.52, 0.2, indSign(indShortRoom(rec)), rec.x, h + 0.28, rec.side < 0 ? -cz + 0.02 : cz - 0.02, rec.side > 0 ? Math.PI : 0);
+    IND.floorGroup.add(sign);
+    if(!rec.placeholder){
+      panel.userData.room = rec;
+      IND.doorMeshes.push(panel);
+      // 门板开向室内后偏在门轴一侧，准星对准门洞时会打空；
+      // 用透明触发盒覆盖门洞，保证“对着门按 E”稳定生效。
+      var trigGeo = new THREE.BoxGeometry(w * 0.92, h * 0.92, 0.16);
+      var trigMat = new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false, colorWrite:false});
+      var trig = new THREE.Mesh(trigGeo, trigMat);
+      trig.position.set(rec.x, h/2, zWall);
+      trig.userData.room = rec;
+      IND.geos.push(trigGeo);
+      IND.mats.push(trigMat);
+      IND.floorGroup.add(trig);
+      IND.doorMeshes.push(trig);
+    }
+  }
+  function indBuildDesks(rec, layout){
+    var A = IND.assets;
+    var n = Math.min(42, Math.max(12, Number(rec.capacity) || 24));
+    var cols = Math.min(7, Math.max(4, Math.round(Math.sqrt(n * 1.35))));
+    var rows = Math.ceil(n / cols);
+    var stepped = String(rec.type || '').indexOf('阶梯') >= 0;
+    var stepH = 0.14;
+    var desk = new THREE.InstancedMesh(A.deskGeo, A.desk, n);
+    var leg = new THREE.InstancedMesh(A.legGeo, A.chair, n * 4);
+    var seat = new THREE.InstancedMesh(A.seatGeo, A.chair, n);
+    var back = new THREE.InstancedMesh(A.backGeo, A.chair, n);
+    var m = new THREE.Matrix4();
+    var zStart = rec.side < 0 ? -(layout.wallZ + 2.4) : (layout.wallZ + 2.4);
+    var zStep = (layout.roomD - 2.6) / Math.max(1, rows);
+    var xStep = (IND_OPT.roomW - 2.0) / Math.max(1, cols);
+    var x0 = rec.x - (cols - 1) * xStep / 2;
+    // 阶梯教室：每排一个踏步台面
+    if(stepped){
+      for(var sr=0; sr<rows; sr++){
+        var sz = zStart + (rec.side < 0 ? -1 : 1) * (sr * zStep);
+        var sh = (sr + 1) * stepH;
+        IND.floorGroup.add(indBox(IND_OPT.roomW - 1.2, sh, zStep + 0.08, A.roomFloor, rec.x, sh/2, sz));
+      }
+    }
+    var idx = 0, legIdx = 0;
+    for(var r=0;r<rows;r++){
+      var rise = stepped ? (r + 1) * stepH : 0;
+      for(var c=0;c<cols && idx<n;c++){
+        var x = x0 + c * xStep;
+        var z = zStart + (rec.side < 0 ? -1 : 1) * (r * zStep);
+        m.makeTranslation(x, 0.74 + rise, z);
+        desk.setMatrixAt(idx, m);
+        var offs = [[-0.3,-0.2],[0.3,-0.2],[-0.3,0.2],[0.3,0.2]];
+        for(var l=0;l<4;l++){
+          m.makeTranslation(x + offs[l][0], 0.36 + rise, z + offs[l][1]);
+          leg.setMatrixAt(legIdx++, m);
+        }
+        m.makeTranslation(x, 0.47 + rise, z + (rec.side < 0 ? 0.62 : -0.62));
+        seat.setMatrixAt(idx, m);
+        m.makeTranslation(x, 0.68 + rise, z + (rec.side < 0 ? 0.82 : -0.82));
+        back.setMatrixAt(idx, m);
+        idx++;
+      }
+    }
+    desk.count = idx; seat.count = idx; leg.count = legIdx; back.count = idx;
+    desk.instanceMatrix.needsUpdate = true;
+    seat.instanceMatrix.needsUpdate = true;
+    leg.instanceMatrix.needsUpdate = true;
+    back.instanceMatrix.needsUpdate = true;
+    desk.frustumCulled = false;
+    seat.frustumCulled = false;
+    leg.frustumCulled = false;
+    back.frustumCulled = false;
+    IND.floorGroup.add(desk);
+    IND.floorGroup.add(leg);
+    IND.floorGroup.add(seat);
+    IND.floorGroup.add(back);
+  }
+  function indBuildRoom(rec){
+    var A = IND.assets;
+    if(rec.placeholder){
+      indBuildDoor(rec, false);
+      return;
+    }
+    var layout = IND.layout;
+    var zIn = rec.side < 0 ? -(layout.wallZ + layout.roomD) : (layout.wallZ + layout.roomD);
+    var zNear = rec.side < 0 ? -layout.wallZ : layout.wallZ;
+    var zMid = (zIn + zNear) / 2;
+    // 木地板（覆盖走廊地砖）
+    IND.floorGroup.add(indBox(IND_OPT.roomW - 0.3, 0.02, layout.roomD - 0.3, A.roomFloor, rec.x, 0.011, zMid));
+    IND.floorGroup.add(indBox(0.15, IND_OPT.ceilH, layout.roomD, A.wall, rec.x - IND_OPT.roomW/2, IND_OPT.ceilH/2, zMid));
+    IND.floorGroup.add(indBox(0.15, IND_OPT.ceilH, layout.roomD, A.wall, rec.x + IND_OPT.roomW/2, IND_OPT.ceilH/2, zMid));
+    IND.floorGroup.add(indBox(IND_OPT.roomW, IND_OPT.ceilH, 0.15, A.wall, rec.x, IND_OPT.ceilH/2, zIn));
+    // 后墙墙裙
+    IND.floorGroup.add(indBox(IND_OPT.roomW, 0.92, 0.03, A.wainscot, rec.x, 0.46, zIn + (rec.side < 0 ? 0.09 : -0.09)));
+    // 黑板 + 粉笔槽
+    IND.floorGroup.add(indBox(IND_OPT.roomW * 0.56, 1.3, 0.08, A.board, rec.x, 1.72, zIn + (rec.side < 0 ? 0.12 : -0.12)));
+    IND.floorGroup.add(indBox(IND_OPT.roomW * 0.56, 0.04, 0.1, A.skirting, rec.x, 1.03, zIn + (rec.side < 0 ? 0.2 : -0.2)));
+    // 投影幕（黑板右侧，尺寸贴边不压黑板）
+    IND.floorGroup.add(indBox(1.7, 1.0, 0.03, A.screen, rec.x + IND_OPT.roomW * 0.36, 2.1, zIn + (rec.side < 0 ? 0.5 : -0.5)));
+    IND.floorGroup.add(indPlate(1.8, 0.42, indSignDark('宁静致远 · 求实创新'), rec.x, 3.02, zIn + (rec.side < 0 ? 0.08 : -0.08), rec.side > 0 ? Math.PI : 0));
+    // 讲台 + 显示器 + 麦克风
+    IND.floorGroup.add(indBox(1.8, 0.85, 0.6, A.desk, rec.x, 0.425, zIn + (rec.side < 0 ? 0.7 : -0.7)));
+    IND.floorGroup.add(indBox(0.52, 0.34, 0.04, A.skirting, rec.x - 0.3, 1.2, zIn + (rec.side < 0 ? 0.78 : -0.78)));
+    IND.floorGroup.add(indBox(0.04, 0.5, 0.04, A.skirting, rec.x + 0.45, 0.95, zIn + (rec.side < 0 ? 0.85 : -0.85)));
+    IND.floorGroup.add(indBox(0.05, 0.05, 0.05, A.metal, rec.x + 0.45, 1.22, zIn + (rec.side < 0 ? 0.85 : -0.85)));
+    // 后墙时钟
+    var clockGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.03, 24);
+    var clock = new THREE.Mesh(clockGeo, A.screen);
+    clock.rotation.x = Math.PI / 2;
+    clock.position.set(rec.x + IND_OPT.roomW/2 - 0.55, 2.55, zIn + (rec.side < 0 ? 0.1 : -0.1));
+    IND.geos.push(clockGeo);
+    IND.floorGroup.add(clock);
+    IND.floorGroup.add(indBox(0.03, 0.16, 0.01, A.skirting, rec.x + IND_OPT.roomW/2 - 0.55, 2.62, zIn + (rec.side < 0 ? 0.12 : -0.12)));
+    // 窗 + 窗框 + 窗台
+    var winW = Math.min(3.2, layout.roomD * 0.62);
+    var winXs = [rec.x - IND_OPT.roomW/2 + 0.085, rec.x + IND_OPT.roomW/2 - 0.085];
+    for(var wi=0; wi<2; wi++){
+      var wx = winXs[wi];
+      IND.floorGroup.add(indBox(0.04, 1.5, winW, A.window, wx, 1.95, zMid));
+      IND.floorGroup.add(indBox(0.07, 0.07, winW + 0.14, A.frame, wx, 2.73, zMid));
+      IND.floorGroup.add(indBox(0.07, 0.07, winW + 0.14, A.frame, wx, 1.17, zMid));
+      IND.floorGroup.add(indBox(0.07, 1.63, 0.07, A.frame, wx, 1.95, zMid - winW/2 - 0.03));
+      IND.floorGroup.add(indBox(0.07, 1.63, 0.07, A.frame, wx, 1.95, zMid + winW/2 + 0.03));
+      IND.floorGroup.add(indBox(0.2, 0.05, winW + 0.24, A.skirting, wx + (wi === 0 ? 0.06 : -0.06), 1.14, zMid));
+    }
+    // 教室灯盘
+    var lz1 = zMid - layout.roomD * 0.2, lz2 = zMid + layout.roomD * 0.2;
+    [lz1, lz2].forEach(function(lz){
+      IND.floorGroup.add(indBox(1.25, 0.05, 0.3, A.metal, rec.x, IND_OPT.ceilH - 0.05, lz));
+      IND.floorGroup.add(indBox(1.12, 0.03, 0.2, A.light, rec.x, IND_OPT.ceilH - 0.08, lz));
+    });
+    indBuildDesks(rec, layout);
+    indBuildDoor(rec, true);
+  }
+  function indRenderFloors(){
+    var box = document.getElementById('ihFloors');
+    if(!box) return;
+    var html = '';
+    for(var i=IND.floors.length-1; i>=0; i--){
+      var f = IND.floors[i];
+      html += '<button type="button" class="ih-floor' + (f === IND.floor ? ' on' : '') + '" data-floor="' + f + '">' + f + 'F</button>';
+    }
+    box.innerHTML = html;
+  }
+  function indRefreshHud(){
+    if(!IND.active) return;
+    var nameEl = document.getElementById('ihName');
+    var floorEl = document.getElementById('ihFloor');
+    var subEl = document.getElementById('ihSub');
+    if(nameEl) nameEl.textContent = IND.name;
+    if(floorEl) floorEl.textContent = IND.floor;
+    var realCount = 0;
+    for(var i=0;i<IND.rooms.length;i++) if(!IND.rooms[i].placeholder) realCount++;
+    if(subEl) subEl.textContent = IND.floor + 'F · ' + realCount + ' 间教室';
+    indRenderFloors();
+    var box = document.getElementById('ihRooms');
+    if(box){
+      var html = '<h4>本层教室 · ' + realCount + '</h4>';
+      if(!realCount){
+        html += '<div class="ih-room" style="cursor:default"><span>暂无教室数据</span></div>';
+      }
+      var realRooms = [];
+      for(var t=0;t<IND.rooms.length;t++) if(!IND.rooms[t].placeholder) realRooms.push(IND.rooms[t]);
+      realRooms.sort(function(a,b){ return String(a.roomNo).localeCompare(String(b.roomNo), 'zh-CN', {numeric:true}); });
+      for(var j=0;j<realRooms.length;j++){
+        var r = realRooms[j];
+        var occ = indOccupancy(r.key);
+        var label = occ ? (occ.name + ' ' + occ.students + '/' + occ.capacity) : '空闲';
+        var cls = occ ? 'busy' : 'free';
+        html += '<div class="ih-room" data-key="' + r.key + '"><b>' + indShortRoom(r) + '</b>'
+             + '<span>' + (r.capacity || 0) + '座 · ' + (r.type || '教室') + '</span>'
+             + '<em class="' + cls + '">' + label + '</em></div>';
+      }
+      box.innerHTML = html;
+    }
+    var info = document.getElementById('ihRoomInfo');
+    if(info){
+      if(IND.inRoomKey){
+        var rec = null;
+        for(var k=0;k<IND.rooms.length;k++) if(IND.rooms[k].key === IND.inRoomKey) rec = IND.rooms[k];
+        var o = rec ? indOccupancy(rec.key) : null;
+        var ns = nextSlotOf(heatDay, heatPeriod);
+        var no = rec ? indOccupancyAt(rec.key, ns.day, ns.period) : null;
+        info.innerHTML = '<b>' + (rec ? indShortRoom(rec) : '') + '</b> · ' + (rec ? rec.capacity : 0) + ' 座 · '
+          + (rec ? rec.type : '') + ' · ' + (o ? ('上课中：' + o.name + ' ' + o.students + '/' + o.capacity) : '本时段空闲')
+          + ' · 下一节：' + (no ? (no.name + ' ' + no.students + '/' + no.capacity) : '空闲');
+        info.classList.add('show');
+      } else {
+        info.classList.remove('show');
+      }
+    }
+  }
+  function indUpdatePrompt(){
+    var text = '';
+    if(IND.inRoomKey){
+      text = 'Esc 返回走廊';
+    } else if(IND.aimTarget){
+      text = 'E 进入 ' + indShortRoom(IND.aimTarget);
+    } else if(IND.nearStairs === 1 && IND.floor < IND.floors[IND.floors.length-1]){
+      text = 'E 上一层';
+    } else if(IND.nearStairs === -1 && IND.floor > IND.floors[0]){
+      text = 'E 下一层';
+    }
+    if(text === IND.promptText) return;
+    IND.promptText = text;
+    var el = document.getElementById('ihAim');
+    if(!el) return;
+    if(text){ el.textContent = text; el.classList.add('show'); }
+    else el.classList.remove('show');
+  }
+  function indSetPose(x, z, yaw, pitch){
+    if(!IND.active || !IND.camera) return;
+    IND.intro = null;
+    IND.pos.set(Number(x) || 0, 0, Number(z) || 0);
+    IND.yaw = Number(yaw) || 0;
+    IND.pitch = Math.max(-IND_OPT.pitchMax, Math.min(IND_OPT.pitchMax, Number(pitch) || 0));
+    IND.camera.position.set(IND.pos.x, IND_OPT.eye, IND.pos.z);
+    IND.camera.rotation.set(IND.pitch, IND.yaw, 0);
+  }
+  function indCanStand(x, z){
+    var R = IND_OPT.radius;
+    for(var i=0;i<IND.walk.length;i++){
+      var r = IND.walk[i];
+      if(x >= r.x1 + R && x <= r.x2 - R && z >= r.z1 + R && z <= r.z2 - R) return true;
+    }
+    return false;
+  }
+  function indMove(dt){
+    if(IND.intro){
+      IND.intro.t += dt;
+      var ip = Math.min(1, IND.intro.t / IND.intro.dur);
+      var ie = 1 - Math.pow(1 - ip, 3);
+      var ix = IND.intro.fromX + (IND.intro.toX - IND.intro.fromX) * ie;
+      IND.pos.x = ix;
+      IND.camera.position.set(ix, IND_OPT.eye, IND.pos.z);
+      IND.camera.rotation.set(IND.pitch, IND.yaw, 0);
+      if(ip >= 1) IND.intro = null;
+      return;
+    }
+    var k = IND.keys;
+    var ax = (k.d ? 1 : 0) - (k.a ? 1 : 0);
+    var az = (k.w ? 1 : 0) - (k.s ? 1 : 0);
+    var speed = k.shift ? IND_OPT.runSpeed : IND_OPT.walkSpeed;
+    // 以相机实际朝向为准，避免手写三角函数与相机 yaw 方向相反导致 W 后退、D 反向
+    IND.camera.getWorldDirection(IND_DIR);
+    IND_DIR.y = 0;
+    if(IND_DIR.lengthSq() < 1e-6) IND_DIR.set(0, 0, -1);
+    IND_DIR.normalize();
+    IND_RIGHT.crossVectors(IND_DIR, IND_UP).normalize();
+    IND_V.set(0, 0, 0).addScaledVector(IND_DIR, az).addScaledVector(IND_RIGHT, ax);
+    if(IND_V.lengthSq() > 0) IND_V.normalize().multiplyScalar(speed);
+    var nx = IND.pos.x + IND_V.x * dt;
+    var nz = IND.pos.z + IND_V.z * dt;
+    if(indCanStand(nx, IND.pos.z)) IND.pos.x = nx;
+    if(indCanStand(IND.pos.x, nz)) IND.pos.z = nz;
+    IND.camera.position.set(IND.pos.x, IND_OPT.eye, IND.pos.z);
+    IND.camera.rotation.set(IND.pitch, IND.yaw, 0);
+  }
+  function indAim(){
+    if(!IND.active || !IND.camera) return;
+    IND.ray.setFromCamera(IND_CENTER, IND.camera);
+    IND.ray.far = 4.2;
+    var hits = IND.doorMeshes.length ? IND.ray.intersectObjects(IND.doorMeshes, false) : [];
+    var door = hits.length ? hits[0].object.userData.room : null;
+    if(door !== IND.aimTarget){
+      IND.aimTarget = door || null;
+      indUpdatePrompt();
+    }
+    var near = 0;
+    if(IND.layout && !IND.inRoomKey){
+      if(IND.pos.x > IND.layout.L/2 - 1.5) near = 1;
+      else if(IND.pos.x < -IND.layout.L/2 + 1.5) near = -1;
+    }
+    if(near !== IND.nearStairs){
+      IND.nearStairs = near;
+      indUpdatePrompt();
+    }
+  }
+  function indEnterRoom(key){
+    if(!IND.active || !IND.layout) return;
+    IND.intro = null;
+    var rec = null;
+    for(var i=0;i<IND.rooms.length;i++){
+      if(!IND.rooms[i].placeholder && IND.rooms[i].key === key) rec = IND.rooms[i];
+    }
+    if(!rec) return;
+    IND.inRoomKey = key;
+    var z = rec.center.z + (rec.side < 0 ? 1.2 : -1.2);
+    IND.yaw = rec.side < 0 ? 0 : Math.PI;
+    IND.pitch = 0;
+    indSetPose(rec.x, z, IND.yaw, 0);
+    indRefreshHud();
+    indUpdatePrompt();
+  }
+  function indLeaveRoom(){
+    if(!IND.active || !IND.layout) return;
+    IND.intro = null;
+    var rec = null;
+    for(var i=0;i<IND.rooms.length;i++) if(IND.rooms[i].key === IND.inRoomKey) rec = IND.rooms[i];
+    IND.inRoomKey = '';
+    var z = rec ? (rec.side < 0 ? -IND.layout.corridorHalf + 0.6 : IND.layout.corridorHalf - 0.6) : 0;
+    var yaw = rec ? (rec.side < 0 ? Math.PI : 0) : -Math.PI/2;
+    indSetPose(rec ? rec.x : 0, z, yaw, 0);
+    indRefreshHud();
+    indUpdatePrompt();
+  }
+  function indGoFloor(f){
+    if(!IND.active || IND.fading) return;
+    if(IND.floors.indexOf(f) < 0 || f === IND.floor) return;
+    IND.fading = true;
+    IND.keys = {};
+    var fade = document.getElementById('ihFade');
+    if(fade) fade.classList.add('on');
+    setTimeout(function(){
+      if(!IND.active){ IND.fading = false; return; }
+      indBuildFloor(f);
+      if(fade) fade.classList.remove('on');
+      IND.lastLockAt = performance.now();
+      IND.fading = false;
+    }, 170);
+  }
+  function indInteract(){
+    if(!IND.active || IND.fading) return;
+    if(IND.inRoomKey){ indLeaveRoom(); return; }
+    var target = IND.aimTarget;
+    if(!target){
+      // 兜底：3.2m 内、视线前方的最近教室门，允许“走到门口直接按 E”
+      var best = null, bestD = 3.2;
+      var fx = -Math.sin(IND.yaw), fz = -Math.cos(IND.yaw);
+      for(var i=0;i<IND.rooms.length;i++){
+        var r = IND.rooms[i];
+        if(r.placeholder) continue;
+        var zDoor = (IND.layout.wallZ + 0.1) * (r.side < 0 ? -1 : 1);
+        var dx = r.x - IND.pos.x, dz = zDoor - IND.pos.z;
+        var d = Math.sqrt(dx*dx + dz*dz);
+        if(d < 0.01 || d >= bestD) continue;
+        var dot = (dx/d) * fx + (dz/d) * fz;
+        if(dot < 0.55) continue;
+        bestD = d;
+        best = r;
+      }
+      target = best;
+    }
+    if(target){ indEnterRoom(target.key); return; }
+    if(IND.nearStairs === 1) indGoFloor(IND.floor + 1);
+    else if(IND.nearStairs === -1) indGoFloor(IND.floor - 1);
+  }
+  function indLock(){
+    if(!IND.active || !canvas.requestPointerLock) return;
+    try{
+      var p = canvas.requestPointerLock();
+      if(p && p.catch) p.catch(function(){ document.body.classList.add('ih-unlocked'); });
+    }catch(e){
+      document.body.classList.add('ih-unlocked');
+    }
+  }
+  function indDetectTouch(){
+    var coarse = false;
+    try{ coarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches; }catch(e){}
+    var noLock = !canvas.requestPointerLock;
+    document.body.classList.toggle('ih-touch', !!(coarse || noLock));
+  }
+  function enterIndoor(idx){
+    if(IND.active) return {ok:false, reason:'already'};
+    var b = BUILDINGS[idx];
+    if(!b) return {ok:false, reason:'no-building'};
+    if(heatBig) setBigScreen(false);
+    IND.active = true;
+    try {
+      // 让画布拿到键盘焦点，否则 iframe 内 WASD / E 会全部失效
+      canvas.tabIndex = 0;
+      canvas.focus({preventScroll:true});
+      window.focus();
+    } catch(e) {}
+    IND.buildingIdx = idx;
+    IND.name = b.n;
+    IND.floors = indFloorsFor(idx);
+    IND.prevSelected = selected;
+    IND.savedEnc = renderer.outputEncoding;
+    IND.savedTone = renderer.toneMapping;
+    IND.savedExp = renderer.toneMappingExposure;
+    IND.savedLabels = labelsOn;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    IND.scene = new THREE.Scene();
+    IND.scene.background = new THREE.Color(0x0b0f14);
+    IND.scene.fog = new THREE.Fog(0x0b0f14, 18, 54);
+    IND.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 120);
+    IND.camera.rotation.order = 'YXZ';
+    IND.scene.add(new THREE.HemisphereLight(0xdfe9f5, 0x2a2f38, 0.48));
+    IND.scene.add(new THREE.AmbientLight(0xffffff, 0.16));
+    var dir = new THREE.DirectionalLight(0xfff2e0, 0.75);
+    dir.position.set(6, 12, 10);
+    IND.scene.add(dir);
+    indAssets();
+    tip.classList.remove('show');
+    hovHalo.visible = false;
+    canvas.classList.remove('hot');
+    hovered = -1;
+    refreshGlow();
+    labelLayer.style.opacity = 0;
+    deselect();
+    document.body.classList.add('indoors', 'ih-unlocked');
+    indDetectTouch();
+    indBuildFloor(IND.floors[0] || 1);
+    document.getElementById('card').classList.remove('show');
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    IND.lastLockAt = performance.now();
+    indLock();
+    return {ok:true, building:b.n, floors:IND.floors.length};
+  }
+  function exitIndoor(){
+    if(!IND.active) return;
+    var prev = IND.prevSelected;
+    IND.active = false;
+    if(document.pointerLockElement === canvas){
+      try{ document.exitPointerLock(); }catch(e){}
+    }
+    indDisposeFloor();
+    if(IND.scene){
+      while(IND.scene.children.length) IND.scene.remove(IND.scene.children[0]);
+      IND.scene = null;
+    }
+    indDisposeAssets();
+    IND.camera = null;
+    renderer.outputEncoding = IND.savedEnc;
+    renderer.toneMapping = IND.savedTone;
+    renderer.toneMappingExposure = IND.savedExp;
+    labelLayer.style.opacity = IND.savedLabels ? 1 : 0;
+    document.body.classList.remove('indoors', 'ih-unlocked', 'ih-touch');
+    IND.keys = {};
+    IND.inRoomKey = '';
+    IND.aimTarget = null;
+    IND.dragLook = null;
+    IND.intro = null;
+    if(prev != null && prev >= 0 && BUILDINGS[prev]) selectBuilding(prev);
+  }
+  function indShowFadeReset(){
+    var f = document.getElementById('ihFade');
+    if(f) f.classList.remove('on');
+  }
+
+  // 进入楼内按钮
+  (function(){
+    var btn = document.getElementById('cEnter');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var i = Number(this.dataset.bid);
+      if(!isNaN(i)) enterIndoor(i);
+    });
+  })();
+
+  // 室内键盘
+  document.addEventListener('keydown', function(ev){
+    if(!IND.active) return;
+    var k = String(ev.key || '').toLowerCase();
+    if(k === 'escape'){
+      if(IND.inRoomKey){ indLeaveRoom(); ev.preventDefault(); return; }
+      if(document.pointerLockElement === canvas) return;
+      exitIndoor();
+      ev.preventDefault();
+      return;
+    }
+    if(k === 'pageup' || k === '['){ ev.preventDefault(); indGoFloor(IND.floor + 1); return; }
+    if(k === 'pagedown' || k === ']'){ ev.preventDefault(); indGoFloor(IND.floor - 1); return; }
+    if(k === 'e'){ ev.preventDefault(); indInteract(); return; }
+    if(k === 'w' || k === 'a' || k === 's' || k === 'd' || k === 'shift'
+       || k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright'){
+      IND.keys[k] = true;
+    }
+  });
+  document.addEventListener('keyup', function(ev){
+    if(!IND.active) return;
+    var k = String(ev.key || '').toLowerCase();
+    if(k === 'w' || k === 'a' || k === 's' || k === 'd' || k === 'shift'
+       || k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright'){
+      IND.keys[k] = false;
+    }
+  });
+  document.addEventListener('pointerlockchange', function(){
+    IND.locked = (document.pointerLockElement === canvas);
+    if(!IND.active) return;
+    if(IND.locked){
+      IND.lastLockAt = performance.now();
+      document.body.classList.remove('ih-unlocked');
+    } else {
+      document.body.classList.add('ih-unlocked');
+    }
+  });
+  document.addEventListener('mousemove', function(ev){
+    if(!IND.active || !IND.locked) return;
+    var mx = Math.max(-120, Math.min(120, ev.movementX || 0));
+    var my = Math.max(-120, Math.min(120, ev.movementY || 0));
+    IND.yaw -= mx * IND_OPT.sens;
+    IND.pitch -= my * IND_OPT.sens;
+    IND.pitch = Math.max(-IND_OPT.pitchMax, Math.min(IND_OPT.pitchMax, IND.pitch));
+  });
+  // 未锁定时拖拽转向 / 点击重新锁定或交互
+  canvas.addEventListener('pointerdown', function(ev){
+    if(!IND.active) return;
+    IND.dragLook = {x:ev.clientX, y:ev.clientY, moved:0};
+  });
+  canvas.addEventListener('pointermove', function(ev){
+    if(!IND.active || !IND.dragLook) return;
+    var dx = ev.clientX - IND.dragLook.x;
+    var dy = ev.clientY - IND.dragLook.y;
+    IND.dragLook.x = ev.clientX;
+    IND.dragLook.y = ev.clientY;
+    IND.dragLook.moved += Math.abs(dx) + Math.abs(dy);
+    IND.yaw -= dx * 0.0032;
+    IND.pitch = Math.max(-IND_OPT.pitchMax, Math.min(IND_OPT.pitchMax, IND.pitch - dy * 0.0028));
+  });
+  canvas.addEventListener('pointerup', function(e){
+    if(!IND.active) return;
+    var d = IND.dragLook;
+    IND.dragLook = null;
+    if(!d || d.moved >= 6) return;
+    if(!IND.locked){
+      indLock();
+    } else if(performance.now() - IND.lastLockAt > 300){
+      indInteract();
+    }
+  });
+  // 室内 HUD 点击
+  (function(){
+    var back = document.getElementById('ihBack');
+    if(back) back.addEventListener('click', function(){ exitIndoor(); });
+    var rooms = document.getElementById('ihRooms');
+    if(rooms) rooms.addEventListener('click', function(ev){
+      var el = ev.target && ev.target.closest ? ev.target.closest('.ih-room') : null;
+      if(!el) return;
+      var key = el.getAttribute('data-key');
+      if(key && !IND.inRoomKey) indEnterRoom(key);
+    });
+    var floors = document.getElementById('ihFloors');
+    if(floors) floors.addEventListener('click', function(ev){
+      var el = ev.target && ev.target.closest ? ev.target.closest('.ih-floor') : null;
+      if(!el) return;
+      indGoFloor(Number(el.getAttribute('data-floor')));
+    });
+    var fwd = document.getElementById('ihFwdBtn');
+    if(fwd){
+      fwd.addEventListener('pointerdown', function(e){ e.preventDefault(); IND.keys.w = true; });
+      fwd.addEventListener('pointerup', function(){ IND.keys.w = false; });
+      fwd.addEventListener('pointerleave', function(){ IND.keys.w = false; });
+    }
+    var bwd = document.getElementById('ihBackBtn');
+    if(bwd){
+      bwd.addEventListener('pointerdown', function(e){ e.preventDefault(); IND.keys.s = true; });
+      bwd.addEventListener('pointerup', function(){ IND.keys.s = false; });
+      bwd.addEventListener('pointerleave', function(){ IND.keys.s = false; });
+    }
+    var act = document.getElementById('ihActBtn');
+    if(act) act.addEventListener('click', function(){ indInteract(); });
+  })();
+
+  window.__indoor = {
+    enter:function(x){ var idx = typeof x === 'number' ? x : -1; if(idx < 0){ for(var i=0;i<BUILDINGS.length;i++) if(BUILDINGS[i].n === x) idx = i; } return enterIndoor(idx); },
+    exit:exitIndoor,
+    goFloor:indGoFloor,
+    enterRoom:indEnterRoom,
+    leaveRoom:indLeaveRoom,
+    look:function(yaw, pitch){ if(IND.active) indSetPose(IND.pos.x, IND.pos.z, yaw, pitch); },
+    setPose:indSetPose,
+    press:function(key, ms){
+      if(!IND.active) return;
+      var k = String(key || '').toLowerCase();
+      IND.keys[k] = true;
+      setTimeout(function(){ IND.keys[k] = false; }, Math.max(60, Number(ms) || 300));
+    },
+    interact:indInteract,
+    state:function(){
+      return {
+        active:IND.active, building:IND.name, floor:IND.floor, floors:IND.floors.slice(),
+        pos:{x:IND.pos.x, y:IND.pos.y, z:IND.pos.z}, yaw:IND.yaw, pitch:IND.pitch,
+        intro:!!IND.intro,
+        children:IND.floorGroup ? IND.floorGroup.children.length : 0,
+        cam:IND.camera ? {x:IND.camera.position.x, y:IND.camera.position.y, z:IND.camera.position.z, ry:IND.camera.rotation.y} : null,
+        locked:IND.locked, inRoomKey:IND.inRoomKey,
+        aim:IND.aimTarget ? IND.aimTarget.key : '',
+        rooms:IND.rooms.map(function(r){ return {key:r.key, roomNo:r.roomNo, floorNo:r.floorNo, capacity:r.capacity, type:r.type, placeholder:r.placeholder, occupied:(indOccupancy(r.key) || {}).name || ''}; }),
+        drawCalls:renderer.info.render.calls,
+        mem:renderer.info.memory
+      };
+    },
+    mem:function(){ return renderer.info.memory; }
+  };
+
   /* ═══════════════ 17. 启动 ═══════════════ */
   function init(){
     initEnv();
@@ -2428,6 +5121,7 @@
     buildRoads();
     buildTrack();
     buildCourts();
+    buildDormCourt();
     buildWater();
     buildPlaza();
     buildTrees();
@@ -2439,12 +5133,24 @@
     buildPalms();
     buildPondIsland();
     buildAll();
+    buildHeatShells();
     buildLabels();
+    buildHeatControls();
     buildIndex();
-    if(window.__forceDay){
-      isDay = true; envT = 1; envGoal = 1;
-      document.getElementById('envTxt').textContent = '日间';
-      btnEnv.classList.remove('on');
+    if(window.__forceDay !== false){
+      // 默认日间（选课系统白天使用）；hash 里加 night=1 可强制夜间
+      var forceNight = location.hash.indexOf('night=1') >= 0;
+      if(!forceNight){
+        isDay = true; envT = 1; envGoal = 1;
+        document.getElementById('envTxt').textContent = '日间';
+        btnEnv.classList.remove('on');
+      }
+    }
+    solarReady = true;
+    if(location.hash.indexOf('night=1') >= 0){
+      sunFollow = false;
+    } else {
+      applySolar(true);
     }
     applyEnv(envT);
     refreshGlow();

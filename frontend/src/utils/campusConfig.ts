@@ -5,7 +5,7 @@
  * 手绘图按上北下南（y 递增 = 向南），校园整体为方正地块，主入口在南面正中：
  *   ┌ 北部：培训中心二期（西北）、钟楼、右上整片 7 行横向教学群
  *   ├ 中上：俊秀图书馆（西侧），湖紧贴图书馆东侧
- *   ├ 中部：圆形凉亭广场在校园正中偏东、湖的东南；明德厅 / 至善厅 / LeHAS 餐厅 / 半月楼在东侧一排
+ *   ├ 中部：圆形凉亭广场在校园正中偏东、湖的东南；明德厅 / 至善厅 / LOHAS 餐厅 / 半月楼在东侧一排
  *   ├ 中下：齐礼楼（西侧弧形楼，校门内左侧）、致远楼、明志楼
  *   ├ 东南：体育馆 + 斜向椭圆跑道；西南：红色宿舍组团、培训中心一期
  *   └ 南部正中：校门牌楼，一条粉色主路笔直向北贯穿到中部横路
@@ -90,10 +90,10 @@ interface RowSpec {
 const TEACH_ROWS: RowSpec[] = [
   { kind: 'single', names: ['大象楼'], floors: [6], depth: 0.8 },
   { kind: 'single', names: ['大音楼'], floors: [6], depth: 0.8 },
-  { kind: 'pair', names: ['大器楼', '恒思楼'], floors: [6, 5], aka: [['工科楼'], ['子思楼', '理学楼', '慎思楼']] },
+  { kind: 'pair', names: ['大器楼', '慎思楼'], floors: [6, 5], aka: [['工科楼'], ['恒思楼', '子思楼', '理学楼']] },
   { kind: 'pair', names: ['大方楼', '望星楼'], floors: [4, 4], aka: [['天音楼', '教学楼A'], ['至善楼', '文科楼']] },
   // ↓ 广场
-  { kind: 'pair', names: ['洪涛楼', '求实楼'], floors: [5, 5], aka: [['演洞楼'], ['人力楼', '教1', '求索楼']] },
+  { kind: 'pair', names: ['洪涛楼', '求索楼'], floors: [5, 5], aka: [['演洞楼'], ['求实楼', '人力楼', '教1']] },
   { kind: 'pair', names: ['知新楼', '闻道楼'], floors: [5, 5], aka: [['知返楼', '教学楼B', '知心楼'], ['问道楼', '外语楼']] },
   { kind: 'pair', names: ['温故楼', '学思楼'], floors: [5, 4], aka: [undefined, ['泗思楼']] },
 ]
@@ -140,6 +140,8 @@ export const CAMPUS_BUILDINGS: CampusBld[] = [
   // ============================================================
   { name: '培训中心二期', gx: 6.4, gy: 0.8, w: 2.9, d: 1.2, floors: 4, roof: 'flat', wall: WALL_B, roofColor: '#d8e2ea', wallStyle: 'curtain', aka: ['培训中心二附', '创新创业基地'] },
   { name: '俊秀图书馆', gx: 3.4, gy: 3.9, w: 2.6, d: 2.6, floors: 3, roof: 'round', wall: WALL_B, roofColor: '#dfeaf3', wallStyle: 'curtain', aka: ['图书馆'] },
+  { name: '校史馆', gx: 3.45, gy: 0.95, w: 1.3, d: 0.95, floors: 1, roof: 'flat', wall: WALL_B, roofColor: '#e0d6c4', wallStyle: 'classic', aka: ['华厦厅'] },
+  { name: '俊秀报告厅', gx: 3.45, gy: 2.1, w: 1.7, d: 0.9, floors: 1, roof: 'flat', wall: WALL_B, roofColor: '#e0d6c4', wallStyle: 'classic', aka: ['俊秀厅'] },
   { name: '培训中心一期', gx: 5.4, gy: 16.0, w: 2.9, d: 1.4, floors: 4, roof: 'flat', wall: WALL_B, roofColor: '#d8e2ea', wallStyle: 'curtain', aka: ['工程训练中心'] },
 
   // ============================================================
@@ -147,10 +149,10 @@ export const CAMPUS_BUILDINGS: CampusBld[] = [
   // ============================================================
   ...teaching,
 
-  // ----- 中部东侧：明德厅 / 至善厅 / LeHAS 餐厅 / 半月楼（教学群正南一排） -----
+  // ----- 中部东侧：明德厅 / 至善厅 / LOHAS 餐厅 / 半月楼（教学群正南一排） -----
   { name: '明德厅', gx: 14.0, gy: 8.6, w: 1.7, d: 1.05, floors: 2, roof: 'flat', wall: '#f8e7d9', roofColor: '#e0b39c', wallStyle: 'classic', accent: TERRACOTTA, ly: -1.2 },
   { name: '至善厅', gx: 16.0, gy: 8.7, w: 1.7, d: 1.05, floors: 2, roof: 'flat', wall: '#f8e7d9', roofColor: '#e0b39c', wallStyle: 'classic', accent: TERRACOTTA, ly: -1.0 },
-  { name: 'LeHAS餐厅', gx: 18.0, gy: 9.4, w: 1.8, d: 1.05, floors: 2, roof: 'flat', wall: '#fbe9d8', roofColor: '#e2b79c', wallStyle: 'curtain', accent: TERRACOTTA, aka: ['食堂'] },
+  { name: 'LOHAS餐厅', gx: 18.0, gy: 9.4, w: 1.8, d: 1.05, floors: 2, roof: 'flat', wall: '#fbe9d8', roofColor: '#e2b79c', wallStyle: 'curtain', accent: TERRACOTTA, aka: ['食堂', 'LeHAS餐厅'] },
   { name: '半月楼', gx: 20.3, gy: 8.6, w: 1.8, d: 1.5, floors: 5, roof: 'flat', wall: PINK, roofColor: '#dba492', wallStyle: 'classic', accent: TERRACOTTA },
 
   // ----- 中下：齐礼楼（西侧弧形公共楼）、致远楼、明志楼 -----
@@ -162,7 +164,7 @@ export const CAMPUS_BUILDINGS: CampusBld[] = [
   { name: '钟楼', gx: 10.7, gy: 0.85, w: 0.95, d: 0.95, floors: 6, roof: 'hip', wall: '#f0d9c8', roofColor: TERRACOTTA, wallStyle: 'brick' },
 
   // ----- 东南：体育馆紧邻跑道北侧 -----
-  { name: '体育馆', gx: 17.2, gy: 11.4, w: 2.8, d: 1.6, floors: 2, roof: 'arch', wall: ORANGE, roofColor: '#e0a181', wallStyle: 'classic', accent: TERRACOTTA },
+  { name: '体育馆', gx: 17.2, gy: 11.4, w: 2.8, d: 1.6, floors: 2, roof: 'arch', wall: ORANGE, roofColor: '#e0a181', wallStyle: 'classic', accent: TERRACOTTA, aka: ['柯朝阳体育馆'] },
 ]
 
 /* ------------------------------------------------------------------
@@ -324,11 +326,17 @@ export function photoOf(name: string): CampusPhoto {
     const [file, cap] = PHOTO_EXACT[name]
     return { src: '/photos/' + file, cap, exact: true }
   }
+  if (name === '俊秀图书馆') return { src: '/photos/library.jpg', cap: '俊秀图书馆 · 学校招生办实景', exact: true }
+  if (name === '体育馆') return { src: '/photos/gym.jpg', cap: '柯朝阳体育馆 · 学校招生办实景', exact: true }
+  if (name === 'LOHAS餐厅') return { src: '/photos/canteen.jpg', cap: 'LOHAS餐厅内景 · 学校招生办实景', exact: false }
+  if (name === '半月楼' || name.startsWith('公寓')) {
+    return { src: '/photos/dorm.jpg', cap: '学生公寓实景 · 学校招生办相册', exact: false }
+  }
   const b = CAMPUS_BUILDINGS.find((x) => x.name === name)
   if (b?.wallStyle === 'ribbon' || name === '大音楼' || name === '大象楼') {
     return { src: '/photos/teaching.jpg', cap: '教学实验楼群 · 同类建筑实景', exact: false }
   }
-  return { src: '/photos/campus.jpg', cap: '校园实景 · 学校官网航拍', exact: false }
+  return { src: '/photos/aerial.jpg', cap: '校园航拍 · 学校招生办相册', exact: false }
 }
 
 /** 教室字符串 → 规范楼名（"信息楼-401" / "明志楼-401" → "明志楼"） */
@@ -339,6 +347,39 @@ export function buildingOf(classroom: string | undefined): string {
   if (hit) return hit
   const k = [...ALT.keys()].find((a) => norm(raw).startsWith(a))
   return k ? ALT.get(k)! : raw
+}
+
+const BUILDING_NAMES = new Set(CAMPUS_BUILDINGS.map((b) => b.name))
+
+/** 同 buildingOf，但结果必须是沙盘里真实存在的楼栋，否则返回空串 */
+export function canonicalBuildingOf(raw?: string): string {
+  const b = buildingOf(raw)
+  return BUILDING_NAMES.has(b) ? b : ''
+}
+
+/** 教室串 → "规范楼名-房号"；没有楼名或 3-4 位房号时返回空串 */
+export function roomKeyOf(raw?: string): string {
+  const s = String(raw || '').trim()
+  if (!s) return ''
+  const building = canonicalBuildingOf(s)
+  if (!building) return ''
+  const m = s.match(/(\d{3,4})/)
+  if (!m) return ''
+  return `${building}-${m[1]}`
+}
+
+/** 多教室串（"求实楼-201 / 求实楼-203"）→ 去重后的规范房号数组 */
+export function roomKeysOf(raw?: string): string[] {
+  const parts = String(raw || '')
+    .split(/[\/、,，;；]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const out: string[] = []
+  for (const p of parts) {
+    const k = roomKeyOf(p)
+    if (k && !out.includes(k)) out.push(k)
+  }
+  return out
 }
 
 /** 按楼聚合课表：{ 规范楼名: { count, today, courses } } */

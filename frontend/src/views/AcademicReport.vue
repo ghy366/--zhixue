@@ -46,23 +46,23 @@
 
       <div class="rp-kpis">
         <div class="kpi-card">
-          <span class="kpi-label">{{ t('加权 GPA') }}</span>
+          <span class="kpi-label" v-html="icon('award') + ' ' + t('加权 GPA')" />
           <b class="kpi-value">{{ gpa.value }}</b>
           <span class="kpi-sub">{{ t('修读 {n} 门 · {c} 学分', { n: gpa.courseCount || 0, c: gpa.totalCredit || 0 }) }}</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">{{ t('专业排名') }}</span>
+          <span class="kpi-label" v-html="icon('target') + ' ' + t('专业排名')" />
           <b class="kpi-value">{{ ranking.total ? ranking.rank : '—' }}<small v-if="ranking.total"> / {{ ranking.total }}</small></b>
-          <span class="kpi-sub">{{ ranking.total ? t('前 {n}%', { n: ranking.percentile || 0 }) : t('暂无同专业数据') }}</span>
+          <span class="kpi-sub">{{ !ranking.total ? t('暂无同专业数据') : (ranking.rank === 1 ? t('专业第一名') : t('超过同专业 {n}% 同学', { n: Math.max(1, 100 - (ranking.percentile || 0)) })) }}</span>
         </div>
         <div class="kpi-card accent">
-          <span class="kpi-label">{{ t('毕业进度') }}</span>
+          <span class="kpi-label" v-html="icon('check-circle') + ' ' + t('毕业进度')" />
           <b class="kpi-value">{{ graduation.percent }}<small>%</small></b>
           <div class="kpi-track"><i :style="{ width: Math.min(100, graduation.percent || 0) + '%' }" /></div>
           <span class="kpi-sub">{{ graduation.earned }} / {{ graduation.required }} {{ t('学分') }}</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">{{ t('毕业学分缺口') }}</span>
+          <span class="kpi-label" v-html="icon('alert-circle') + ' ' + t('毕业学分缺口')" />
           <b class="kpi-value" :class="{ ok: !graduation.gap }">{{ graduation.gap }}</b>
           <span class="kpi-sub">{{ graduation.gap ? t('按分类补齐，不可跨类抵扣') : t('已全部达标') }}</span>
         </div>
@@ -76,7 +76,7 @@
         <p class="rp-summary-text">{{ report.summary }}</p>
       </div>
 
-      <div class="rp-body">
+      <div class="rp-body" :style="{ '--side-span': Math.max(1, sections.length), '--last-row': Math.max(2, sections.length + 1) }">
         <div class="rp-main">
           <div v-for="(sec, i) in sections" :key="i" class="section rp-section">
             <div class="section-header">
@@ -296,20 +296,33 @@ onMounted(loadLatest)
 </script>
 
 <style scoped>
-.report-page { max-width: 1380px; margin: 0 auto; padding: 26px 30px 60px; }
+.report-page { max-width: 1380px; margin: 0 auto; padding: 30px 34px 180px; }
 .rp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
-.rp-eyebrow { display: flex; align-items: center; gap: 6px; color: var(--primary); font-size: 13px; letter-spacing: .08em; }
-.rp-head h1 { margin: 8px 0 6px; font-size: 26px; font-weight: 650; color: var(--text); }
-.rp-head p { margin: 0; color: var(--text-light); font-size: 13px; }
+.rp-eyebrow { display: flex; align-items: center; gap: 6px; color: var(--primary); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; }
+.rp-head h1 { margin: 9px 0 7px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
+.rp-head p { margin: 0; color: var(--text-light); font-size: 13px; line-height: 1.7; }
 .rp-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn .icon, .rp-eyebrow .icon, .section-title .icon, .rp-meta .icon, .rp-error .icon, .rp-warning .icon { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; }
+.btn :deep(.icon), .rp-eyebrow :deep(.icon), .section-title :deep(.icon),
+.kpi-label :deep(.icon),
+.rp-meta :deep(.icon), .rp-error :deep(.icon), .rp-warning :deep(.icon),
+.rp-summary :deep(.icon), .rp-section :deep(.icon), .rp-side-card :deep(.icon) {
+  width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.rp-summary .section-title, .rp-section .section-title, .rp-side-card .section-title { margin-right: auto !important; }
+.section-title { flex: none !important; white-space: nowrap;
+  display: flex !important; align-items: center !important; justify-content: flex-start !important;
+  gap: 7px; text-align: left !important; font-size: 16px; }
+.section-header { flex-wrap: wrap; row-gap: 6px; }
+.section-title :deep(.icon) { margin-right: 0 !important; flex: 0 0 auto; color: var(--primary); }
+.section-title :deep(svg) { width: 15px; height: 15px; flex: 0 0 auto; }
 
 .rp-loading { display: flex; align-items: center; gap: 18px; padding: 26px 28px; margin-bottom: 20px;
   border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent); border-radius: 16px;
   background: color-mix(in srgb, var(--primary) 8%, var(--card)); }
 .rp-loading-orbit { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
   background: var(--primary-bg); color: var(--primary); animation: rp-spin 2.4s linear infinite; }
-.rp-loading-orbit .icon { width: 22px; height: 22px; }
+.rp-loading-orbit :deep(.icon) { width: 22px; height: 22px; }
 .rp-loading b { font-size: 14px; color: var(--text); }
 .rp-loading p { margin: 4px 0 0; font-size: 12px; color: var(--text-light); }
 @keyframes rp-spin { to { transform: rotate(360deg); } }
@@ -325,35 +338,46 @@ onMounted(loadLatest)
 .rp-warning { margin-bottom: 16px; padding: 10px 14px; font-size: 12px; border-radius: 10px;
   background: rgba(245,158,11,.12); color: #b45309; border: 1px solid rgba(245,158,11,.28); }
 
-.rp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
-.kpi-card { padding: 18px 20px; border-radius: 14px; border: 1px solid var(--border);
-  background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+.rp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; align-items: stretch; }
+.kpi-card { position: relative; padding: 18px 20px 17px; border-radius: 16px; border: 1px solid var(--border);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--card) 92%, var(--primary) 4%), var(--card));
+  display: grid; grid-template-rows: auto auto 18px auto; align-content: start; row-gap: 6px;
+  min-height: 152px; overflow: hidden; transition: transform .2s, border-color .2s; }
+.kpi-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--primary) 42%, transparent); }
+.kpi-card::after { content:''; position:absolute; right:-22px; top:-22px; width:90px; height:90px; border-radius:50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%); pointer-events:none; }
+.kpi-card:not(.accent)::before { content:''; grid-row: 3; align-self: center; height: 5px; }
 .kpi-card.accent { border-color: color-mix(in srgb, var(--primary) 38%, transparent);
   background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
-.kpi-label { font-size: 12px; color: var(--text-light); }
-.kpi-value { font-size: 30px; line-height: 1.1; color: var(--text); font-weight: 650; }
+.kpi-label { grid-row: 1; display: flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: .14em; color: var(--text-light); }
+.kpi-label :deep(.icon) { width: 14px; height: 14px; flex: 0 0 auto; color: var(--primary); }
+.kpi-value { grid-row: 2; font-size: 34px; line-height: 1.05; color: var(--text); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .kpi-value small { font-size: 14px; font-weight: 400; color: var(--text-light); }
 .kpi-value.ok { color: var(--primary); }
-.kpi-sub { font-size: 12px; color: var(--text-light); }
-.kpi-track { height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 2px 0; }
+.kpi-sub { grid-row: 4; align-self: end; font-size: 11.5px; color: var(--text-light); line-height: 1.5; }
+.kpi-track { grid-row: 3; align-self: center; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 0; }
 .kpi-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary-dark), var(--primary-light)); }
 
 .rp-summary { padding: 20px 24px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); }
 .rp-summary .section-header { margin-bottom: 12px; }
 .rp-sum-tip { font-size: 12px; color: var(--text-light); }
-.rp-summary-text { margin: 0; font-size: 14px; line-height: 1.9; color: var(--text); }
-.rp-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; margin-top: 20px; align-items: start; }
+.rp-summary-text { margin: 0; font-size: 15px; line-height: 1.95; color: var(--text); letter-spacing: .01em; }
+.rp-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-auto-rows: auto;
+  gap: 18px 20px; margin-top: 20px; align-items: stretch; }
+.rp-main, .rp-side { display: contents; }
+.rp-main > * { grid-column: 1; min-width: 0; }
+.rp-side > .rp-side-card:first-child { grid-column: 2; grid-row: 1 / span var(--side-span, 3); }
+.rp-side > .rp-side-card:last-child { grid-column: 2; grid-row: var(--last-row, 4); }
 .rp-section { padding: 20px 24px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); }
 .rp-section .section-header { margin-bottom: 12px; }
 .rp-bullets { margin: 0; padding-left: 20px; }
-.rp-bullets li { font-size: 13px; line-height: 1.9; color: var(--text-light); }
+.rp-bullets li { font-size: 13.5px; line-height: 1.95; color: var(--text); }
 .rp-bullets li::marker { color: var(--primary); }
 .rp-todo { background: color-mix(in srgb, var(--primary) 6%, var(--card)); border-color: color-mix(in srgb, var(--primary) 28%, transparent); }
 .rp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rp-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.6; color: var(--text); }
 .rp-steps li span { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
   background: var(--primary); color: #fff; font-size: 11px; }
-.rp-side { position: sticky; top: 18px; display: grid; gap: 18px; }
 .rp-side-card { padding: 18px 18px 20px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); }
 .rp-side-card .section-header { margin-bottom: 12px; }
 .rp-side-count { margin-left: auto; font-size: 12px; color: var(--text-light); }
@@ -364,36 +388,36 @@ onMounted(loadLatest)
 .rp-risk b { font-size: 13px; color: var(--text); }
 .rp-risk p { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-light); }
 .rp-history { display: grid; gap: 6px; }
-.rp-hist-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; cursor: pointer;
+.rp-hist-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; text-align: left; cursor: pointer;
   padding: 9px 10px; border-radius: 9px; border: 1px solid transparent; background: var(--bg); color: var(--text); }
 .rp-hist-item:hover, .rp-hist-item.on { border-color: var(--primary); background: var(--primary-bg); }
-.hist-date { font-size: 11px; color: var(--text-light); }
-.hist-src { font-size: 11px; color: var(--primary); }
-.hist-title { grid-column: 1 / -1; font-size: 12px; }
-.hist-del { grid-column: 2; grid-row: 1; justify-self: end; color: var(--text-light); }
+.hist-date { grid-column: 1; grid-row: 1; font-size: 11px; color: var(--text-light); }
+.hist-src { grid-column: 2; grid-row: 1; font-size: 11px; color: var(--primary); }
+.hist-title { grid-column: 1 / -1; grid-row: 2; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-del { grid-column: 3; grid-row: 1; justify-self: end; color: var(--text-light); }
 .hist-del:hover { color: #ef4444; }
-.hist-del .icon { width: 14px; height: 14px; }
+.hist-del :deep(.icon) { width: 14px; height: 14px; }
 .rp-none { font-size: 12px; color: var(--text-light); padding: 12px 0; }
 
 .rp-empty { margin-top: 30px; padding: 64px 24px; text-align: center; border-radius: 18px;
   border: 1px dashed color-mix(in srgb, var(--primary) 38%, transparent); background: var(--card); }
 .rp-empty-icon { width: 60px; height: 60px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center;
   background: var(--primary-bg); color: var(--primary); }
-.rp-empty-icon .icon { width: 28px; height: 28px; }
+.rp-empty-icon :deep(.icon) { width: 28px; height: 28px; }
 .rp-empty b { display: block; font-size: 17px; color: var(--text); }
 .rp-empty p { margin: 8px auto 20px; max-width: 520px; font-size: 13px; line-height: 1.7; color: var(--text-light); }
 
 @media (max-width: 1100px) {
   .rp-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .rp-body { grid-template-columns: 1fr; }
-  .rp-side { position: static; }
+  .rp-main > *, .rp-side > * { grid-column: auto !important; grid-row: auto !important; }
 }
 @media (max-width: 640px) {
-  .report-page { padding: 18px 14px 40px; }
+  .report-page { padding: 18px 14px 140px; }
   .rp-kpis { grid-template-columns: 1fr; }
 }
 @media print {
-  .rp-head .rp-actions, .rp-side, .rp-loading, .rp-error, .rp-warning { display: none !important; }
+  .rp-head .rp-actions, .rp-side, .rp-side-card, .rp-loading, .rp-error, .rp-warning { display: none !important; }
   .report-page { padding: 0; }
   .rp-kpis, .rp-summary, .rp-section { break-inside: avoid; }
   body, .report-page, .rp-kpis, .rp-summary, .rp-section { background: #fff !important; color: #111 !important; }

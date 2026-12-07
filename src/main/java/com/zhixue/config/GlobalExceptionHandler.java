@@ -38,6 +38,29 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.fail("请求参数不完整，请检查必填字段"));
     }
 
+    // 客户端主动断开（关闭页面 / SSE 中断 / 浏览器取消请求）→ 静默释放，不当作服务端错误刷 ERROR 堆栈
+    @ExceptionHandler({
+            org.springframework.web.context.request.async.AsyncRequestNotUsableException.class,
+            org.apache.catalina.connector.ClientAbortException.class
+    })
+    public void handleClientAbort(Exception e) {
+        log.debug("客户端已断开连接：{}", e.getMessage());
+    }
+
+    // 裸 IOException：SSE/异步响应在客户端断开时不一定被包装成上面的类型（Windows 报“主机中的软件中止了一个已建立的连接”）
+    @ExceptionHandler(java.io.IOException.class)
+    public ResponseEntity<?> handleIo(java.io.IOException e) {
+        String msg = String.valueOf(e.getMessage()).toLowerCase();
+        if (msg.contains("broken pipe") || msg.contains("connection reset")
+                || msg.contains("established connection was aborted") || msg.contains("中止了一个已建立的连接")) {
+            log.debug("客户端连接已中断：{}", e.getMessage());
+            return null;
+        }
+        log.error("========== IO 异常 ==========", e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.fail("服务器内部错误，请稍后重试或联系管理员"));
+    }
+
     // 参数绑定异常 → 400
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<?> handleIllegalArg(IllegalArgumentException e) {

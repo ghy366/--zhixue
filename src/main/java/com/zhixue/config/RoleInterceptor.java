@@ -91,6 +91,8 @@ public class RoleInterceptor implements HandlerInterceptor {
         // 必须排在下面 POST /api/announcements（管理员发布公告）之前：前缀匹配会把
         // /api/announcements/{id}/read、/api/announcements/read-all 一并判成管理员专属 → 学生 403。
         new Rule("POST", "/api/announcements/", ALL_ROLES),
+        // 站内通知（SSE 订阅用 ?token=，任意已登录角色只能收到自己的消息）
+        new Rule("*",    "/api/notify", ALL_ROLES),
         new Rule("*",    "/api/admin", ADMIN),
         new Rule("*",    "/api/logs", ADMIN),
         new Rule("*",    "/api/data", ADMIN),
@@ -99,6 +101,7 @@ public class RoleInterceptor implements HandlerInterceptor {
         new Rule("POST", "/api/courses", ADMIN),
         new Rule("PUT",  "/api/courses", ADMIN),
         new Rule("DELETE", "/api/courses", ADMIN),
+        new Rule("GET",  "/api/classrooms", ALL_ROLES),   // 教室目录：沙盘空闲教室/借用申请需要所有登录角色可读
         new Rule("POST", "/api/classrooms", ADMIN),
         new Rule("PUT",  "/api/classrooms", ADMIN),
         new Rule("DELETE", "/api/classrooms", ADMIN),

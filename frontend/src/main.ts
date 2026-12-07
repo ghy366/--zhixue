@@ -8,6 +8,8 @@ import 'element-plus/dist/index.css'
 import './styles/original.css'
 // 学域星图主题覆盖层：变量 + 侧边栏/顶栏/组件视觉，必须排在 original.css 之后
 import './styles/atlas-theme.css'
+// ATLAS UI 2.0：全站视觉升级层，必须排在主题覆盖层之后
+import './styles/ui-upgrade.css'
 
 import App from './App.vue'
 import router from './router'

@@ -26,6 +26,7 @@
       <button class="wn-reset" @click="resetWeek"><i class="bic" v-html="svgIcon('refresh')"></i>{{ t('重置') }}</button>
       <button class="wn-export" @click="exportIcs"><i class="bic" v-html="svgIcon('calendar')"></i>{{ t('导出日历') }}</button>
       <button class="wn-export" @click="exportPng"><i class="bic" v-html="svgIcon('download')"></i>{{ t('导出图片') }}</button>
+      <button v-if="!auth.isStudent" class="wn-export wn-twin" @click="openDigitalTwin"><i class="bic" v-html="svgIcon('map-pin')"></i>{{ t('数字孪生') }}</button>
     </div>
 
     <!-- ===== #1 拖拽试排工具条（默认折叠，点开才显示候选） ===== -->
@@ -177,8 +178,9 @@
           <button class="btn btn-ghost btn-sm" @click="showMap = !showMap">{{ showMap ? t('收起地图') : t('展开地图') }}</button>
         </div>
       </div>
-      <div v-if="showMap && mapMode === '3d'" class="campus-iframe-wrap">
+      <div v-if="showMap && mapMode === '3d'" ref="campus3dWrap" class="campus-iframe-wrap" :class="{ twin: twinFull }">
         <iframe ref="campus3dIframe" src="/campus3d/index.html" class="campus-iframe" title="3D 校园沙盘" @load="onCampus3dLoad" />
+        <button v-if="twinFull" class="twin-exit" @click="twinFull = false; pushHeatMode({ on: false, big: false })">✕ {{ t('退出大屏') }}</button>
       </div>
       <CampusMap v-else-if="showMap" ref="map2dRef" :items="items" />
     </div>
@@ -250,10 +252,12 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import http from '@/api'
 import { useNavBotStore } from '@/stores/navBot'
+import { useAuthStore } from '@/stores/auth'
 import { narrate, narrateSoft } from '@/utils/botNarration'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import CampusMap from '@/components/CampusMap.vue'
-import { buildingOf, CAMPUS_BUILDINGS } from '@/utils/campusConfig'
+import { buildingOf, canonicalBuildingOf, roomKeyOf, roomKeysOf, CAMPUS_BUILDINGS } from '@/utils/campusConfig'
+import { resolveCurrentSlot, slotKey, type LiveSlot } from '@/utils/campusTime'
 import { t, getLocale } from '@/i18n'
 import { isGraduationProjectOpen } from '@/utils/graduationAccess'
 
@@ -264,6 +268,7 @@ const mapMode = ref<'3d' | '2d'>('2d')
 // 切到 3D 模式：iframe 刚挂载，内部 message 监听与 ready 时序不确定，多次重试推课程数据
 watch(mapMode, (m) => {
   if (m === '3d') scheduleCampus3dPush()
+  else campus3dReady.value = false   // iframe 卸载后重置就绪态，避免切回时误判已就绪
 })
 
 /* 毕业设计导师：与毕设工作台同源（/workspace/my 会触发「课程教师→毕设导师」同步） */
@@ -283,10 +288,28 @@ async function loadThesisAdvisor() {
 const isThesisCourse = (c: any) => !!c && (c.name || '').startsWith('毕业设计')
 
 /* ===== 课表 × 地图联动：教室 → 楼栋定位 ===== */
+const auth = useAuthStore()
 const campus3dIframe = ref<HTMLIFrameElement | null>(null)
+const campus3dWrap = ref<HTMLElement | null>(null)
 const map2dRef = ref<any>(null)
 /** 3D 沙盘 iframe 是否已就绪（收到 campus3d-ready 消息后置 true） */
 const campus3dReady = ref(false)
+/** 数字孪生：全校课程热力原始数据（含报名人数/容量），与大屏时段选择 */
+const heatCourses = ref<any[]>([])
+/** 实时节次：父页面是唯一权威，监听 iframe 的手动选择后暂停自动跟随 */
+const liveSlot = ref<LiveSlot>(resolveCurrentSlot())
+const autoFollow = ref(true)
+const heatDay = ref(liveSlot.value.day)
+const heatPeriod = ref(liveSlot.value.period)
+const heatLoaded = ref(false)
+let heatUpdatedAt = 0
+let heatLoading = false
+/** 教室目录（空闲教室计算依赖；学生 token 可读） */
+const classrooms = ref<any[]>([])
+const classroomsLoaded = ref(false)
+let classroomsUpdatedAt = 0
+let classroomsLoading = false
+const twinFull = ref(false)
 function buildingFromLocation(loc?: string): string | null {
   if (!loc) return null
   const name = buildingOf(String(loc))
@@ -299,8 +322,70 @@ function pushCoursesToCampus3d() {
   if (!win) return
   // items 是 Vue 响应式 Proxy，需转成普通对象再做结构化克隆，否则 postMessage 传不过去
   let plain: any[] = []
-  try { plain = JSON.parse(JSON.stringify(items.value || [])) } catch { plain = [] }
-  win.postMessage({ type: 'zhixue-courses', items: plain }, '*')
+  try {
+    plain = JSON.parse(JSON.stringify(items.value || [])).map((it: any) => ({
+      ...it,
+      // 父页面统一做楼名规范化，iframe 内不再维护第二套别名逻辑
+      building: canonicalBuildingOf(it.classroom || it.location),
+    }))
+  } catch { plain = [] }
+  win.postMessage({ type: 'zhixue-courses', items: plain, role: auth.user?.role || '' }, '*')
+}
+/** 推送全校课程热力数据（人数/容量/时段）到 3D 沙盘 */
+function pushHeatToCampus3d() {
+  const win = campus3dIframe.value?.contentWindow
+  if (!win) return
+  let items: any[] = []
+  try { items = JSON.parse(JSON.stringify(heatCourses.value || [])) } catch { items = [] }
+  // liveSlot 是 Vue 响应式 Proxy，postMessage 无法克隆，必须转成普通对象
+  let slot: any = null
+  try { slot = JSON.parse(JSON.stringify(liveSlot.value)) } catch { slot = null }
+  win.postMessage({
+    type: 'zhixue-heat', items,
+    slot,
+    day: heatDay.value, period: heatPeriod.value,
+    autoFollow: autoFollow.value,
+    updatedAt: heatUpdatedAt, loaded: heatLoaded.value,
+  }, '*')
+}
+/** 推送教室目录（楼栋 + 房号规范化后），供沙盘计算空闲教室 */
+function pushClassroomsToCampus3d() {
+  const win = campus3dIframe.value?.contentWindow
+  if (!win) return
+  let items: any[] = []
+  try { items = JSON.parse(JSON.stringify(classrooms.value || [])) } catch { items = [] }
+  win.postMessage({ type: 'zhixue-classrooms', items, updatedAt: classroomsUpdatedAt, loaded: classroomsLoaded.value }, '*')
+}
+/** 推送热力/大屏模式开关（节次只由 zhixue-heat 承载，避免覆盖手动选择） */
+function pushHeatMode(opts: { on?: boolean; big?: boolean }) {
+  const win = campus3dIframe.value?.contentWindow
+  if (!win) return
+  win.postMessage({ type: 'zhixue-heat-mode', ...opts }, '*')
+}
+/** 供自动化验证读取的父页面状态 */
+function syncParentState() {
+  (window as any).__zhixueParentState = {
+    heatDay: heatDay.value,
+    heatPeriod: heatPeriod.value,
+    autoFollow: autoFollow.value,
+    label: liveSlot.value.label,
+  }
+}
+/** 一键数字孪生：展开 3D 沙盘 → 开热力 → 大屏，并滚入视口 */
+async function openDigitalTwin() {
+  showMap.value = true
+  mapMode.value = '3d'
+  twinFull.value = true
+  await nextTick()
+  if (!heatCourses.value.length) await loadHeatData()
+  if (!classroomsLoaded.value) await loadClassrooms()
+  if (!campus3dReady.value) await new Promise(r => setTimeout(r, 1500))
+  pushCoursesToCampus3d()
+  pushHeatToCampus3d()
+  pushClassroomsToCampus3d()
+  setTimeout(() => pushHeatMode({ on: true, big: true }), 200)
+  setTimeout(() => pushHeatToCampus3d(), 700)
+  document.querySelector('.campus-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 /** 指令 3D 沙盘定位到某栋楼 */
 function focusCampus3d(name: string) {
@@ -308,27 +393,87 @@ function focusCampus3d(name: string) {
   if (!win) return
   win.postMessage({ type: 'zhixue-focus', name }, '*')
 }
-/** 接收 3D 沙盘就绪消息 → 推送课表数据 */
+const WEEKDAY_CN = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
+const PERIOD_KEYS = ['1-2', '3-4', '5-6', '7-8', '9-10']
+
+/** 沙盘内手动选节次 → 暂停自动跟随 */
+function applyManualSlot(day: number, period: string) {
+  if (!(day >= 1 && day <= 7) || !PERIOD_KEYS.includes(period)) return
+  autoFollow.value = false
+  heatDay.value = day
+  heatPeriod.value = period
+  liveSlot.value = { ...resolveCurrentSlot(), day, period, label: `手动 · ${WEEKDAY_CN[day]} 第${period}节` }
+  syncParentState()
+  pushHeatToCampus3d()
+}
+/** 沙盘内点「回到当前」→ 恢复实时跟随 */
+function followCurrentSlot() {
+  autoFollow.value = true
+  const s = resolveCurrentSlot()
+  liveSlot.value = s
+  heatDay.value = s.day
+  heatPeriod.value = s.period
+  syncParentState()
+  pushHeatToCampus3d()
+}
+/** 实时跟随：节次或状态（上课中/课间/结束）变化才推送 */
+function refreshSlotIfAuto() {
+  if (!autoFollow.value) return
+  const s = resolveCurrentSlot()
+  const changed = slotKey(s) !== slotKey(liveSlot.value) || s.state !== liveSlot.value.state
+  liveSlot.value = s
+  heatDay.value = s.day
+  heatPeriod.value = s.period
+  syncParentState()
+  if (changed) pushHeatToCampus3d()
+}
+/** 接收 3D 沙盘消息：就绪/手动选节次/回到当前 */
 function onCampus3dMessage(ev: MessageEvent) {
+  const win = campus3dIframe.value?.contentWindow
+  if (win && ev.source && ev.source !== win) return
   if (ev.data?.type === 'campus3d-ready') {
     campus3dReady.value = true
     pushCoursesToCampus3d()
+    pushHeatToCampus3d()
+    pushClassroomsToCampus3d()
+    if (twinFull.value) pushHeatMode({ on: true, big: true })
+  }
+  // 沙盘内「返回沙盘」按钮 → 同步退出父页面的全屏孪生状态
+  if (ev.data?.type === 'campus3d-exit-twin') {
+    twinFull.value = false
+    pushHeatMode({ on: false, big: false })
+  }
+  if (ev.data?.type === 'zhixue-heat-select') {
+    applyManualSlot(Number(ev.data.day), String(ev.data.period || ''))
+  }
+  if (ev.data?.type === 'zhixue-heat-follow') {
+    followCurrentSlot()
   }
 }
 /** iframe DOM 加载完成 → 延迟推一次（内部 message 监听此时通常已挂载） */
 function onCampus3dLoad() {
   campus3dReady.value = true
   pushCoursesToCampus3d()
+  pushHeatToCampus3d()
+  pushClassroomsToCampus3d()
+  if (twinFull.value) pushHeatMode({ on: true, big: true })
   // 若内部监听尚未就绪，重试一次
-  setTimeout(() => pushCoursesToCampus3d(), 600)
+  setTimeout(() => { pushCoursesToCampus3d(); pushHeatToCampus3d(); pushClassroomsToCampus3d() }, 600)
 }
 /** 切到 3D 模式后多次重试推送（iframe 内部 message 监听可能晚于 ready 就绪） */
-let campus3dPushTimer: ReturnType<typeof setTimeout> | null = null
+let campus3dPushTimers: ReturnType<typeof setTimeout>[] = []
+function clearCampus3dPushTimers() {
+  campus3dPushTimers.forEach(clearTimeout)
+  campus3dPushTimers = []
+}
 function scheduleCampus3dPush() {
-  if (campus3dPushTimer) clearTimeout(campus3dPushTimer)
-  const attempts = [300, 900, 1800]
-  attempts.forEach(ms => {
-    campus3dPushTimer = setTimeout(() => pushCoursesToCampus3d(), ms)
+  clearCampus3dPushTimers()
+  ;[300, 900, 1800].forEach(ms => {
+    campus3dPushTimers.push(setTimeout(() => {
+      pushCoursesToCampus3d()
+      pushHeatToCampus3d()
+      pushClassroomsToCampus3d()
+    }, ms))
   })
 }
 async function locateOnMap(loc?: string) {
@@ -728,8 +873,25 @@ function exportIcs() {
   narrate('schedule.exportIcs')
 }
 
+let slotTimer: ReturnType<typeof setInterval> | null = null
+let dataTimer: ReturnType<typeof setInterval> | null = null
+function onVisibilityChange() {
+  if (document.visibilityState !== 'visible') return
+  refreshSlotIfAuto()
+  loadHeatData()
+  loadClassrooms()
+}
+
 onMounted(async () => {
   window.addEventListener('message', onCampus3dMessage)
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  syncParentState()
+  // 数字孪生热力/教室数据独立加载（不阻塞课表，也不被课表加载失败影响）
+  loadHeatData()
+  loadClassrooms()
+  // 实时节次：60s 检查是否跨节次；5 分钟兜底刷新数据
+  slotTimer = setInterval(refreshSlotIfAuto, 60_000)
+  dataTimer = setInterval(() => { loadHeatData(); loadClassrooms() }, 5 * 60_000)
   // 0) 学期选项（供周次弹窗切换）
   await loadSemOptions()
 
@@ -753,13 +915,63 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('message', onCampus3dMessage)
-  if (campus3dPushTimer) { clearTimeout(campus3dPushTimer); campus3dPushTimer = null }
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  clearCampus3dPushTimers()
+  if (slotTimer) { clearInterval(slotTimer); slotTimer = null }
+  if (dataTimer) { clearInterval(dataTimer); dataTimer = null }
 })
 
 // 课表数据变化 → 推送最新的课程到 3D 沙盘
 watch(items, () => {
   if (campus3dReady.value) pushCoursesToCampus3d()
 }, { deep: true })
+
+/** 独立加载全校课程热力数据（不依赖课表加载结果，供数字孪生使用） */
+async function loadHeatData() {
+  if (heatLoading) return
+  heatLoading = true
+  try {
+    const r: any = await http.get('/courses')
+    const all = r?.data || []
+    heatCourses.value = all.map((c: any) => ({
+      name: c.name,
+      teacher: c.teacherName || c.teacher || '',
+      location: c.location || '',
+      time: c.time || '',
+      students: Number(c.stat?.approved ?? c.stat?.total ?? 0),
+      capacity: Number(c.capacity || 0),
+      building: canonicalBuildingOf(c.location),
+      roomKeys: roomKeysOf(c.location),
+    })).filter((c: any) => c.location && c.time)
+    heatLoaded.value = true
+    heatUpdatedAt = Date.now()
+    pushHeatToCampus3d()
+  } catch { /* 热力数据加载失败不影响课表主体，保留旧数据 */ }
+  finally { heatLoading = false }
+}
+
+/** 教室目录（空闲教室计算依赖；学生 token 已可读） */
+async function loadClassrooms() {
+  if (classroomsLoading) return
+  classroomsLoading = true
+  try {
+    const r: any = await http.get('/classrooms')
+    classrooms.value = (r?.data || []).map((c: any) => ({
+      roomNo: c.roomNo,
+      name: c.name,
+      building: canonicalBuildingOf(c.building || c.roomNo),
+      roomKey: roomKeyOf(c.roomNo),
+      floorNo: c.floorNo,
+      capacity: c.capacity,
+      type: c.type,
+      status: c.status,
+    }))
+    classroomsLoaded.value = true
+    classroomsUpdatedAt = Date.now()
+    pushClassroomsToCampus3d()
+  } catch { /* 教室目录加载失败时沙盘显示「教室目录接入中」 */ }
+  finally { classroomsLoading = false }
+}
 
 async function loadSchedule() {
   try {
@@ -983,6 +1195,8 @@ function parseSchedule(course: any): ScheduleItem[] {  const WEEK_MAP: Record<st
 /* 两个导出按钮成组靠右：只有紧跟「重置」的第一个导出按钮吃掉剩余空隙 */
 .wn-reset + .wn-export { margin-left: auto; }
 .wn-export:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(43,177,135,0.4); }
+.wn-twin { background: linear-gradient(135deg, #e0a468, #c47c3c); }
+.wn-twin:hover { box-shadow: 0 4px 14px rgba(224,164,104,.5); }
 
 /* ===== 课表网格 ===== */
 .schedule-grid { background: var(--card); border: 1px solid var(--grid-line); border-radius: 12px; overflow: hidden; }
@@ -1036,8 +1250,17 @@ function parseSchedule(course: any): ScheduleItem[] {  const WEEK_MAP: Record<st
 .stats-page.liquid .conflict-section > .section-header,
 .stats-page.liquid .gen-section > .section-header,
 .stats-page.liquid .campus-section > .section-header { position: static !important; }
-.campus-iframe-wrap { position: relative; height: 560px; border-radius: 12px; overflow: hidden; background: #06080c; }
+.campus-iframe-wrap { position: relative; height: 720px; border-radius: 12px; overflow: hidden; background: #06080c; }
 .campus-iframe { width: 100%; height: 100%; border: none; display: block; }
+.campus-iframe-wrap.twin { position: fixed; inset: 0; z-index: 3000; height: 100vh; border-radius: 0; }
+.twin-exit {
+  position: absolute; top: 20px; right: 50%; transform: translateX(50%); z-index: 3010;
+  padding: 8px 18px; border-radius: 9px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(16,20,27,.82); color: #eef2f7; font-size: 12px; letter-spacing: .08em;
+  cursor: pointer; backdrop-filter: blur(12px);
+}
+.twin-exit:hover { background: rgba(224,164,104,.9); color: #1b1207; }
+@media (max-width: 1200px) { .campus-iframe-wrap { height: 620px; } }
 .conf-item { flex-wrap: wrap; }
 /* 解决动作：撤销待录取 / 退掉冲突选修 */
 .conf-act { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
